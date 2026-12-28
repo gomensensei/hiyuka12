@@ -6,19 +6,22 @@
  const words={
   'zh-HK':{
    save:'儲存成績圖',share:'分享成績',copy:'複製文字',copied:'已複製分享文字',select:'請選取下方文字複製。',
-   close:'關閉',post:'在 X 分享',help:'先儲存成績圖，再在 X 撰文時加入圖片。',alt:'十二關成績圖',
+   close:'關閉',post:'分享到 X',alt:'十二關成績圖',
+   help:'分享到 X 時會複製成績圖，發文前請貼上。',ready:'成績圖已複製，請在 X 貼上。',manual:'無法複製圖片，請儲存成績圖後在 X 加入。',blocked:'請按下方「分享到 X」開啟發文頁。',
    total:'總分',rank:'等級',clear:'十二關全數通關！',summary:'各關成績',
    error:'未能產生成績圖，仍可分享文字。',line:(n,r)=>'我完成了坂川陽香的十二關挑戰！總分 '+n+' pt，等級 '+r+'。'
   },
   ja:{
    save:'画像を保存',share:'結果をシェア',copy:'文をコピー',copied:'コピーしました',select:'下の文を選択してコピーしてください。',
-   close:'閉じる',post:'X でシェア',help:'先に画像を保存して、X の投稿に添付してね。',alt:'十二番勝負の成績表',
+   close:'閉じる',post:'Xでシェア',alt:'十二番勝負の成績表',
+   help:'X用に画像をコピーします。投稿前に貼り付けてね。',ready:'画像をコピーしました。Xに貼り付けてね。',manual:'コピーできませんでした。画像を保存してXに添付してね。',blocked:'下の「Xでシェア」から投稿画面を開いてね。',
    total:'合計スコア',rank:'ランク',clear:'全12ステージクリア！',summary:'ステージ別スコア',
    error:'画像を作成できませんでした。テキストはシェアできます。',line:(n,r)=>'全12ステージクリア！ '+n+' pt、ランク '+r+'！'
   },
   en:{
    save:'Save image',share:'Share score',copy:'Copy text',copied:'Copied to clipboard',select:'Select the text below to copy it.',
-   close:'Close',post:'Share on X',help:'Save your image first, then attach it to your post on X.',alt:'All twelve stage scores',
+   close:'Close',post:'Share on X',alt:'All twelve stage scores',
+   help:'Share on X copies the image. Paste it in your post.',ready:'Image copied. Paste it into your post on X.',manual:'Couldn’t copy. Save the image and attach it on X.',blocked:'Use “Share on X” below to open your draft.',
    total:'TOTAL SCORE',rank:'RANK',clear:'All 12 stages cleared!',summary:'STAGE SCORES',
    error:'Image unavailable. You can still share your score as text.',line:(n,r)=>'I cleared Hiyuka’s 12 stages! '+n+' pt · Rank '+r
   }
@@ -26,9 +29,12 @@
  const style=document.createElement('style')
  style.textContent=`
  #scoreActions,.scoreLinks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;width:100%;min-width:0}
+ #scoreActions{grid-template-columns:repeat(3,minmax(0,1fr));gap:9px 7px;container-type:inline-size}
  #scoreActions button,#scoreDialog button,#scoreDialog a{font:900 clamp(14px,1.2vw,17px)/1.2 var(--font);min-width:0;min-height:44px;padding:6px 4px;gap:6px;border:2px solid var(--ink);box-shadow:0 3px var(--ink);background:#fffef9;color:var(--ink);white-space:nowrap}
  #scoreActions button:active,#scoreDialog button:active{box-shadow:none;transform:translateY(3px)}
  #scoreActions #scoreShare,#scoreDialog a{background:#153753;color:white;box-shadow:0 3px #071f33}
+ #scoreActions #scoreX,#scoreDialog .scoreLinks a{background:#101114;color:#fff;border-color:#101114;box-shadow:0 3px #050506}
+ #scoreActions #scoreX:active{box-shadow:none}
  #scoreActions #scoreSave svg{color:#be3a19}
  #scoreDialog{width:min(92vw,426px);padding:18px;max-height:94svh;overflow:auto;text-align:center}
  #scoreDialog::backdrop{background:#092639ab}
@@ -39,7 +45,9 @@
  #scoreDialog p{margin:9px auto;font-size:14px;line-height:1.36}
  #scoreDialog a{display:flex;justify-content:center;align-items:center;border-radius:32px;text-decoration:none}
  #scoreDialog .shareDownload{width:100%;margin:0 0 13px}
- #scoreActions small{grid-column:1/-1;font-size:13px;color:#a92912}
+ #scoreActions small{grid-column:1/-1;font:700 12px/1.35 var(--font);color:#34536b;text-wrap:balance}
+ #scoreActions small[data-result="ok"]{color:#006959}
+ #scoreActions small[data-result="error"]{color:#a92912}
  .finalLive #panel{min-width:0}
  .finalLive #play{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:10px}
  .finalLive #play #go{grid-column:2;grid-row:1}
@@ -48,11 +56,11 @@
  .finalLive #game #panel{gap:14px}
  @media(max-width:800px),(max-aspect-ratio:1/1){
   .finalLive #game #panel{gap:10px}
-  .finalLive #game #cabinet{width:min(95%,calc(100svh - 505px),560px)}
+  .finalLive #game #cabinet{width:min(95%,calc(100svh - 530px),560px)}
   .finalLive #play button,#scoreActions button{font-size:clamp(13px,3.7vw,16px);min-height:42px}
  }
  @media(max-height:685px) and (orientation:portrait){
-  .finalLive #game #cabinet{min-width:min(174px,95%)}
+  .finalLive #game:has(#play:not([hidden])) #cabinet{min-width:min(170px,95%)}
   .finalLive #game #panel{gap:7px}
   .finalLive #game{padding-top:54px;padding-bottom:11px}
   .finalLive #play button,#scoreActions button{min-height:35px;padding:4px 3px}
@@ -86,6 +94,21 @@
   #scoreDialog .scoreClose{right:8px;top:6px}
  }
  @media(max-width:370px){#scoreActions button,#scoreDialog button,#scoreDialog a{font-size:13px}}
+ #scoreActions button{font-size:clamp(12px,3.9cqw,16px);padding-inline:3px;gap:4px}
+ @container (max-width: 374px){#scoreActions button svg{display:none}}
+ @media(max-height:635px){#scoreActions{row-gap:6px}#scoreActions small{font-size:11px}}
+ @media(orientation:portrait) and (max-height:625px){
+  .finalLive #game #panel{gap:5px}
+  .finalLive #game .bottom{font-size:11px;gap:2px;padding-inline:2px}
+  .finalLive #game .bottom #timer{display:none}
+  .finalLive #game #number{padding-inline:4px}
+  .finalLive #game #cabinet .marquee{font-size:10px;gap:2px;padding-inline:2px}
+ }
+ @media(orientation:landscape) and (max-height:350px){
+  .finalLive #game #panel{gap:4px}
+  .finalLive #game .breakdown{margin-block:2px;row-gap:1px}
+  #scoreActions small{font-size:10px;line-height:1.13}
+ }
  `
  document.head.append(style)
  const navy='#163550',ivory='#fff7df',gold='#ffce4a'
@@ -184,7 +207,38 @@
   a.download=s.filename;a.href=s.href
   document.body.append(a);a.click();a.remove()
  }
- function fallback(s){
+ function xIntent(s){
+  const target=new URL('https://x.com/intent/tweet')
+  target.searchParams.set('text',s.text)
+  target.searchParams.set('url',url)
+  return target.href
+ }
+ async function copyCard(s){
+  if(!s.blob)return s.ui.error
+  try{
+   await navigator.clipboard.write([new ClipboardItem({'image/png':s.blob})])
+   return s.ui.ready
+  }catch{return s.ui.manual}
+ }
+ function shareX(s){
+  if(s!==current||s.busy||s.dialog?.open)return
+  // Start the clipboard write while the game still has focus. Open the tab
+  // in the same user gesture, before awaiting browser permission.
+  const copying=copyCard(s)
+  let opened=false
+  try{
+   const tab=window.open('about:blank','_blank')
+   if(tab){tab.opener=null;tab.location.replace(xIntent(s));opened=true}
+  }catch{}
+  if(!opened)fallback(s,true)
+  copying.then(message=>{
+   if(s!==current)return
+   s.notice.textContent=message
+   s.notice.dataset.result=message===s.ui.ready?'ok':'error'
+   if(!opened&&s.dialog?.open)s.dialog.querySelector('[role=status]').textContent=message+' '+s.ui.blocked
+  })
+ }
+ function fallback(s,blocked=false){
   const d=document.createElement('dialog')
   s.dialog=d;d.id='scoreDialog';d.setAttribute('aria-labelledby','scoreTitle')
   const h=document.createElement('h2');h.id='scoreTitle';h.textContent=s.ui.share;d.append(h)
@@ -205,7 +259,7 @@
   const field=document.createElement('textarea')
   field.readOnly=true;field.value=s.message;field.setAttribute('aria-label',s.ui.share)
   const status=document.createElement('p')
-  status.setAttribute('role','status');status.textContent=s.href?s.ui.help:s.ui.error
+  status.setAttribute('role','status');status.textContent=blocked?s.ui.blocked:s.href?s.ui.help:s.ui.error
   const links=document.createElement('div')
   links.className='scoreLinks';box.append(field,status,links)
   const copy=action(links,s.ui.copy)
@@ -219,8 +273,9 @@
    status.textContent=ok?s.ui.copied:s.ui.select
   }
   const link=document.createElement('a')
-  link.href='https://twitter.com/intent/tweet?text='+encodeURIComponent(s.message)
+  link.href=xIntent(s)
   link.target='_blank';link.rel='noopener noreferrer';link.textContent=s.ui.post
+  link.onclick=()=>{copyCard(s).then(message=>{status.textContent=message})}
   links.append(link);document.body.append(d);d.showModal()
  }
  async function share(s){
@@ -252,13 +307,17 @@
   const value=total().toLocaleString(window.lang)
   const wrap=document.createElement('div')
   wrap.id='scoreActions'
+  const text=ui.line(value,g.grade)+'\n#坂川陽香 #ハタチの十二番勝負'
   const s=current={ui,value,wrap,title:titleWords[0]+' '+titleWords.slice(1).join(''),grade:g.grade,
    rows:levels.map((l,i)=>[L(l.short),String(results[i])]),filename:'Hiyuka12-'+g.grade+'-'+total()+'.png',
-   message:ui.line(value,g.grade)+'\n#坂川陽香 #ハタチの十二番勝負\n'+url}
-  const save=action(wrap,ui.save,'save'),send=action(wrap,ui.share,'share')
-  save.id='scoreSave';send.id='scoreShare'
-  send.disabled=save.disabled=true
-  save.onclick=()=>download(s);send.onclick=()=>share(s)
+   text,message:text+'\n'+url}
+  const save=action(wrap,ui.save,'save'),send=action(wrap,ui.share,'share'),post=action(wrap,ui.post)
+  save.id='scoreSave';send.id='scoreShare';post.id='scoreX'
+  const notice=s.notice=document.createElement('small')
+  notice.setAttribute('role','status');notice.id='scoreNotice';notice.textContent=ui.help
+  post.setAttribute('aria-describedby',notice.id);wrap.append(notice)
+  post.disabled=send.disabled=save.disabled=true
+  save.onclick=()=>download(s);send.onclick=()=>share(s);post.onclick=()=>shareX(s)
   document.getElementById('play').before(wrap)
   try{
    if(document.fonts)await document.fonts.ready
@@ -267,9 +326,8 @@
    if(s!==current)return
    s.blob=blob;s.href=URL.createObjectURL(blob);save.disabled=false
   }catch{
-   const status=document.createElement('small')
-   status.textContent=ui.error;status.setAttribute('role','alert');wrap.append(status)
+   notice.textContent=ui.error;notice.dataset.result='error'
   }
-  send.disabled=false
+  post.disabled=send.disabled=false
  }
 })()
