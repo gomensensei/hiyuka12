@@ -1,0 +1,88 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="1000" viewBox="0 0 1000 1000">
+<defs>
+  <clipPath id="aperture"><rect x="118" y="0" width="764" height="852"/></clipPath>
+  <linearGradient id="sky" x1=".64" y1="0" x2=".49" y2="1">
+    <stop stop-color="#6084bc"/><stop offset=".38" stop-color="#799fd0"/><stop offset=".8" stop-color="#9bbde1"/><stop offset="1" stop-color="#d4e3ed"/>
+  </linearGradient>
+  <radialGradient id="sunlight" cx=".65" cy=".25" r=".82">
+    <stop stop-color="#ffe4d8" stop-opacity=".19"/><stop offset="1" stop-color="#f4e4f1" stop-opacity="0"/>
+  </radialGradient>
+  <linearGradient id="white" x1=".48" y1="0" x2=".4" y2="1">
+    <stop stop-color="#fffcf6"/><stop offset=".39" stop-color="#fcf6f4"/>
+    <stop offset=".67" stop-color="#eeeef2"/><stop offset="1" stop-color="#dadfe9"/>
+  </linearGradient>
+  <linearGradient id="under" x1=".39" y1="0" x2=".77" y2="1">
+    <stop stop-color="#ebeaf0"/><stop offset=".49" stop-color="#d9dfeb"/><stop offset="1" stop-color="#c0cce0"/>
+  </linearGradient>
+  <linearGradient id="glaze" x1=".32" y1="0" x2=".6" y2="1">
+    <stop stop-color="#ffffff"/><stop offset=".33" stop-color="#fff7f4" stop-opacity=".95"/><stop offset="1" stop-color="#f8f5f1" stop-opacity="0"/>
+  </linearGradient>
+  <linearGradient id="setShade">
+    <stop stop-color="#30436e" stop-opacity=".34"/><stop offset=".022" stop-color="#364d79" stop-opacity=".1"/>
+    <stop offset=".047" stop-color="#445584" stop-opacity="0"/><stop offset=".969" stop-color="#445584" stop-opacity="0"/>
+    <stop offset="1" stop-color="#30436e" stop-opacity=".25"/>
+  </linearGradient>
+  <linearGradient id="edgeShade" x2="0" y2="1">
+    <stop stop-color="#344564" stop-opacity=".19"/><stop offset=".1" stop-color="#33476a" stop-opacity="0"/>
+    <stop offset=".92" stop-color="#33476a" stop-opacity="0"/><stop offset="1" stop-color="#3f4b77" stop-opacity=".18"/>
+  </linearGradient>
+  <linearGradient id="left" x1="0" y1=".22" x2=".88" y2=".86">
+    <stop stop-color="#f3e8e6"/><stop offset=".49" stop-color="#fffbf5"/><stop offset="1" stop-color="#efe6e6"/>
+  </linearGradient>
+  <linearGradient id="right" x1=".48" y1="0" x2=".64" y2="1">
+    <stop stop-color="#f4edeb"/><stop offset=".6" stop-color="#fffbf8"/><stop offset="1" stop-color="#f9f3f1"/>
+  </linearGradient>
+  <linearGradient id="plinth" x1=".2" y1="0" x2=".67" y2=".89">
+    <stop stop-color="#fffaf6"/><stop offset=".46" stop-color="#fdf8f5"/><stop offset="1" stop-color="#efe6e8"/>
+  </linearGradient>
+</defs>
+<!-- Soft cloudscape printed on the recessed blue set. -->
+<g clip-path="url(#aperture)">
+  <rect width="1000" height="854" fill="url(#sky)"/>
+  <rect width="1000" height="854" fill="url(#sunlight)"/>
+  <!-- Fine distant streaks high in the painted sky. -->
+  <path d="M245 64Q366 37 444 41c29 1 66 0 96-4-80 15-96 8-169 12Z" fill="#ffe9e8" opacity=".32"/>
+  <path d="M440 380q89-27 176-22-13 5-56 6-65 7-120 16M473 399q68-18 106-15-51 9-106 15" fill="#e8edf8" opacity=".27"/>
+  <!-- Upper right mass. -->
+  <path d="M963-62H717C693-59 689-23 696-8 663-26 640-11 635 12 596 11 571 39 578 61 546 57 530 67 521 93 494 99 488 115 465 125 502 130 516 124 532 114 563 122 581 115 590 109 603 117 640 114 652 107 670 131 720 145 745 129 767 146 782 151 808 146 850 171 894 149 943 184Z" fill="url(#white)"/>
+  <path d="M472 124q25-7 49-26c4-11 27-18 43-14 3-14 15-23 39-19 6-21 40-36 64-18 9-15 26-18 39-15 17-15 48-13 67 7 17-7 33 0 34 9 24-11 59 6 68 26l28 12 29 64-19 19c-21-9-42-15-71-14-18 0-31-6-37-11q-33 8-59-16c-37 17-80 0-95-22-11 7-44 11-60 2-17 9-39 11-58 5q-26 15-61 11Z" fill="url(#under)"/>
+  <path d="M569 81c-1-17 22-39 48-30-2-20 21-36 44-31 11-16 41-16 54-9 38-22 87-9 95 17q41-11 61 27c-23-5-46-4-59 8q-36-29-79-9c-12-10-41-14-57-9-21-7-49 4-60 17-14-6-36 6-47 19Z" fill="url(#glaze)"/>
+  <path d="M638 70q22-16 46-2c27-17 50-14 64 6 20-8 46 6 46 21q23-14 53-3c-15-20-40-22-50-20-13-24-29-31-45-27-27-21-60-13-70 8q-27-9-44 17Z" fill="#f0edf2"/>
+  <path d="M606 97q28-10 46 3c16-11 47-8 58 10q-21-8-41-1c-15-13-37-17-63-12M756 122q23-16 51 2 39-15 76 9c-41-16-50-8-73-2-16-8-36-11-54-9" fill="#c3cfe3" opacity=".68"/>
+  <!-- Cumulus just entering the aperture from the left. -->
+  <path d="M65 117c40-20 75-12 97 14 27-12 58 0 70 26 25 1 42 12 44 35 21-6 46 2 52 19q13-2 20 10c16 0 36 10 47 18l35 9q-28 9-65 5c-18 11-43 15-64 10-15 9-47 14-59 6-14 11-37 10-48 5-27 20-62 13-75 7l-58-7Z" fill="url(#white)"/>
+  <path d="M60 180q35-12 62 10c18-21 51-29 74-13q25-10 35 11c20-1 32 14 31 24 22-9 41-5 53 6 19-2 35 12 39 22l29 8 30 1-36 4c-20 8-46 17-76 9-16 12-45 15-59 7-14 10-37 11-48 5-28 23-71 10-89 6l-53-7Z" fill="url(#under)"/>
+  <path d="M127 180c21-18 48-15 59-9q26-26 56-3c-21-26-54-26-73-10-16-5-31 7-42 22ZM153 225c29-15 46-11 56-5q15-11 36-5c-17-15-34-11-41-9-21-10-39-1-51 19ZM245 236q22-28 49-13 23-10 35 5c-18-4-24-2-34 4-17-10-35-7-50 4" fill="url(#glaze)"/>
+  <path d="M106 250q33-21 67-6c8-7 29-6 42 3q22-7 46 2l-38 1q-25 3-32 11-27-23-85-11M250 262q20-19 54-14c18-9 36-9 55 0-22-4-37-3-52 5q-34-5-57 9" fill="#bdcadf" opacity=".62"/>
+  <path d="M314 275C346 271 368 260 391 265 412 261 429 263 442 270q-16 4-39 1-51 9-89 4M171 304q39-12 87-11-25 9-87 11" fill="#e7ebf4" opacity=".8"/>
+  <!-- Large rolling bank across the right shoulder. -->
+  <path d="M950 392q-22-18-59-11c-3-26-33-40-54-33-11-21-56-30-83-12-16-12-57-6-69 13-35-6-65 17-64 42-36 4-60 31-52 55-37-1-67 17-68 43-32 0-60 18-74 41l-52 22q44 21 117 12c35 20 73 17 91 11 50 30 81 16 107 15q24 13 50 11c16 19 43 28 69 24 43 24 76 25 122 20Z" fill="url(#white)"/>
+  <path d="M443 553q18-36 61-40c3-24 36-41 67-34-3-18 29-40 63-27 19-21 49-20 64-10q27-14 55 1c21-23 72-18 82 12 33-7 61 14 63 37l53 16-14 134q-75 13-130-19c-20 5-51-3-67-22q-29 1-49-11c-50 6-70 6-108-16-35 9-63 1-93-11q-18 5-47-10Z" fill="url(#under)"/>
+  <path d="M568 450q30-19 59-9c4-17 33-33 55-26 6-10 29-15 43-8q18-29 57-27c-4 15 25 30 47 32 8-7 33-13 55-4 0-28-37-45-60-38-19-27-56-35-79-19-24-11-47 7-57 23-26 3-52 20-46 45-26-11-63 6-74 31Z" fill="url(#glaze)"/>
+  <path d="M487 543c30-27 72-22 90-12 21-20 63-21 86-2 15-15 45-18 68-11 20-21 61-20 74-7q43-21 85 18c-39-15-62-17-82-4-21-7-50-2-72 11-29-7-55-1-69 9-38-18-62-11-86 0-28-15-61-10-94-2Z" fill="#c4cfe4" opacity=".77"/>
+  <path d="M655 535q17-25 45-21c16-27 48-34 71-20 3-17 31-37 52-32 31-23 74-4 88 14l-20 80q-37-22-72-12-17-19-52-13c-10-12-36-13-51-7-19-4-40 4-61 11Z" fill="url(#glaze)"/>
+  <path d="M732 584q18-28 60-13 20-18 42-4c14-17 40-17 61-8l-4 42q-44-13-67-15c-16 7-43 3-54-7q-14-3-38 5Z" fill="#e2e5f0"/>
+  <path d="M765 640q25-11 51-2 37 2 52 14l-42 1q-21-10-61-13ZM666 608q39-12 71 2-31 2-71-2" fill="#f7f8fc" opacity=".72"/>
+  <!-- Lower left clouds. -->
+  <path d="M32 590q35-32 73-16c9-40 55-57 81-41 12-26 50-35 69-20 28-15 63 0 67 19 29-12 62-3 73 24 18-1 44 10 50 31 36 1 56 22 65 49 27 2 58 18 71 35-66 30-126 9-166 25-40-6-78-28-134-8-47 3-84-6-104-20-46 6-99-15-148-4Z" fill="url(#white)"/>
+  <path d="M64 622c36-27 64-32 90-21 17-16 36-23 62-14 9-25 47-38 72-25 15-19 48-23 67 2 17 0 36 21 33 36 36-1 55 23 55 39q56-13 73 16l61 17q-54 3-139 16c-59 26-86-22-157 0-51 1-76-6-106-21-32 8-86-7-129-6Z" fill="url(#under)"/>
+  <path d="M118 574c8-23 41-39 66-25 20-17 57-14 67 5-34-8-43 2-54 13-24-6-51 1-79 7M136 626q34-25 69-6c11-11 33-15 48-7q46-16 83 18c-38-9-52-7-84 2-16-7-38-5-49 0-20-12-48-15-67-7Z" fill="url(#glaze)"/>
+  <path d="M125 699c48-16 84-15 122 2-31-6-53 0-83-1ZM627 776q68-16 98-3 40-17 69 2 27-4 72 7-142 9-239-6Z" fill="#fcf7f4" opacity=".71"/>
+  <rect x="118" y="0" width="764" height="852" fill="url(#setShade)"/>
+  <rect x="118" y="0" width="764" height="852" fill="url(#edgeShade)"/>
+</g>
+<!-- The bright white plinth and hollow moulding are aligned to the stamp. -->
+<path d="M0 0H118V852H0Z" fill="url(#left)"/>
+<path d="M882 0H1000V852H882Z" fill="url(#right)"/>
+<path d="M0 852H1000V1000H0Z" fill="url(#plinth)"/>
+<path d="M98 0v870l20-18V0Z" fill="#ddd6dc"/>
+<path d="M882 0v852l20 18V0Z" fill="#e7dfe2"/>
+<path d="M98 870h804l-20-18H118Z" fill="#fffdf9"/>
+<path d="M114 0v852M886 0v852" stroke="#c0b9c6" stroke-width="3"/>
+<path d="M101 0v864M899 0v864" stroke="#ece5e7" stroke-width="4"/>
+<path d="M96 0v870h808V0" stroke="#fffefa" stroke-width="6" fill="none"/>
+<path d="M0 2v998M1000 0v1000" stroke="#d9ced3" stroke-width="7"/>
+<path d="M6 1v989h988V1" stroke="#fffefa" stroke-width="4" fill="none" opacity=".87"/>
+<path d="M7 957 96 870M993 957 904 870" stroke="#e7dfe1" stroke-width="2"/>
+<path d="M127 879h745" stroke="#efe6e6" stroke-width="3"/>
+</svg>

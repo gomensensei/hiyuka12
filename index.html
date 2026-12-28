@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="zh-HK">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#fff6de">
+<title>坂川陽香 ハタチの十二番勝負！｜20歳 × お披露目7周年</title>
+<link rel="icon" href="crab.svg">
+<link rel="stylesheet" href="stage.css">
+<meta name="description" content="坂川陽香20歳とお披露目7周年を祝う、れみひゅーの全12ステージ！ 非公式ファンゲーム。">
+<meta property="og:title" content="坂川陽香 ハタチの十二番勝負！ | Tool48">
+<meta property="og:description" content="20歳 × お披露目7周年。全12ステージに挑戦！">
+<meta property="og:image" content="https://tool48.com/hiyuka12/preview.webp">
+<meta property="og:url" content="https://tool48.com/hiyuka12/">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://tool48.com/hiyuka12/">
+</head>
+<body>
+<div id="scene"></div>
+<header>
+<button id="brand" aria-label="返回首頁"><b>48</b>Tool48</button>
+<div class="tools"><button id="language" aria-label="語言">繁</button><button id="music" aria-label="背景音樂">♫</button><button id="sound" aria-label="音效"></button><button id="help" aria-label="遊戲說明"></button><button id="pause" aria-label="暫停" hidden></button></div>
+</header>
+<main id="home">
+<div class="poster">
+<div class="cast"><img id="hero" alt="坂川陽香"><img id="partner" alt="徳永羚海"></div>
+<h1 lang="ja"><span class="ribbon"></span><span class="logo top"></span><span class="logo base"></span><span class="duo">20歳 <b>×</b> お披露目7周年</span></h1>
+<div id="stickers" aria-hidden="true"></div>
+</div>
+<div class="deck">
+<div class="actions"><button class="primary" id="start">開始挑戰</button><button id="choose" class="secondary">自由選關</button></div>
+<div class="stats"><span id="best"></span><button id="resume" hidden></button></div>
+<div class="dedication">HIYUKA SAKAGAWA　★　2019.12.28 – 2026.12.28</div>
+</div>
+</main>
+<main id="map" hidden><h2>自由選關</h2><p>單獨練習任一關，不會影響闖關進度。</p><div id="levels"></div><button class="secondary back">返回首頁</button></main>
+<main id="game" hidden>
+<section id="cabinet">
+<div class="marquee"><span id="number"></span><h2 id="title"></h2><span id="score"></span></div>
+<div id="glass"><canvas width="1080" height="1080" aria-label="遊戲畫面"></canvas><audio hidden preload="none" id="replay"></audio></div>
+<div class="bottom"><span id="now"></span><div id="timer"><i></i></div><span id="time"></span></div>
+</section>
+<section id="panel">
+<div class="track"></div>
+<div id="info"><span id="phase"></span><h2 id="goal"></h2><p id="hint"></p></div>
+<div id="moment" hidden></div>
+<div id="vehicle" hidden><button data-ride="train">新幹線</button><button data-ride="bike">單車</button></div>
+<div id="play"><button class="primary" id="go"></button><button id="alt" class="secondary"></button></div>
+<div id="pads" data-analytics-ignore></div>
+</section>
+</main>
+<dialog id="sheet"><form method="dialog"><button aria-label="關閉" id="close">×</button></form><article></article></dialog>
+<script src="wardrobe.js"></script>
+<script src="cast.js"></script>
+<script src="audio/aru.js"></script>
+<script src="audio/suite.js"></script>
+<script src="clues.js"></script>
+<script src="lang.js"></script>
+<script>
+if(location.protocol==='https:' && ['tool48.com','www.tool48.com'].includes(location.hostname)){
+ const metrics=document.createElement('script')
+ metrics.src='/assets/js/tool48-metrics.js?v=20261229hiyuka12'
+ document.head.append(metrics)
+}
+</script>
+<script src="sound.js"></script>
+<script src="media.js"></script>
+<script src="salad.js"></script>
+<script src="graphics.js"></script>
+<script src="cycle.js"></script>
+<script src="levels.js"></script>
+<script src="school.js"></script>
+<script src="share.js"></script>
+<script src="game.js"></script>
+</body>
+</html>
