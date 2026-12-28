@@ -172,6 +172,8 @@
  }
 
  // Common sense test. A hand-drawn circle leaves a pair of pencil streaks.
+ const slideRates=[1,1.4,.8,1.6]
+ const flightTime=r=>.55/slideRates[r.slide]
  const phrase=['Speak','nice','speak']
  const wordBank=[['Social','Super','Smile'],['network','new','night'],['service','school','show']]
  function nextWord(r){
@@ -195,7 +197,7 @@
   const demo=r.preview?r.anim%3.9:0
   const age=r.preview?demo:r.t-(r.holdAt??r.t)
   const power=r.preview?clamp((age-.42)/1.35,0,.766):r.power
-  const progress=r.preview?clamp((age-1.45)/.55):r.phase==='flight'?clamp((r.t-r.fired)/.55):0
+  const progress=r.preview?clamp((age-1.45)/.55):r.phase==='flight'?clamp((r.t-r.fired)/flightTime(r)):0
   const drawing=age>0||r.phase==='flight'
   const correct=r.preview?true:r.match
   const pos=90+power*424
@@ -232,9 +234,9 @@
  }
  const testLevel={
   title:'一般常識テスト',short:'常識測驗',goal:'重現陽香的兩個答案',
-  hint:'按住按鈕畫圓，指針到達金色範圍時放手。然後依次選出「Speak nice speak」。',
+  hint:'按住畫圓，在金色範圍放手。用不同速度滑過四次，再依次選出「Speak nice speak」。',
   pads:['畫圓 → 放手'],hold:true,
-  init(r){Object.assign(r,{dur:22,phase:'circle',power:0,holdAt:null,word:0,unlock:0,match:false})},
+  init(r){Object.assign(r,{dur:28,phase:'circle',slide:0,power:0,holdAt:null,word:0,unlock:0,match:false})},
   tap(r,k){
    if(r.done||r.t<r.unlock)return
    if(r.phase==='circle'&&r.holdAt===null){
@@ -260,38 +262,43 @@
     if(r.holdAt===null)r.status='第 1 題　円すい'
     else{
      const was=r.power
-     r.power=clamp((r.t-r.holdAt-.42)/1.35)
+     r.power=clamp((r.t-r.holdAt-.42)*slideRates[r.slide]/1.35)
      if(was<.65&&r.power>=.65)SFX.play('cue1')
      r.status=r.power<.65?'按住蓄力':r.power<=.87?'放手！':'過頭了！'
      if(r.power===1)this.release(r,0)
     }
    }else if(r.phase==='flight'){
     r.status='円 → スイー'
-    if(r.t-r.fired>.5&&r.holdAt!==null){
+    const landed=r.t-r.fired-flightTime(r)
+    if(landed>=0&&r.holdAt!==null){
      r.holdAt=null
      if(r.match){
-      award(r,400,410,139,'levelup',true);SFX.play('clap')
+      const final=r.slide===slideRates.length-1
+      award(r,100,410,139,final?'levelup':'good',final)
+      SFX.play('clap')
      }else{
       miss(r,r.power<.65?'還差一點！':'太遠了！',300,461)
      }
     }
-    if(r.t-r.fired>(r.match?1.42:.87)){
-     if(r.match){
+    if(landed>(r.match?.63:.4)){
+     if(r.match)r.slide++
+     if(r.slide===slideRates.length){
       r.phase='sns';nextWord(r)
       info('第 2 題','SNS 是甚麼的縮寫？','重現陽香的答案，依次按「Speak nice speak」。')
-     }else{r.phase='circle';r.power=0}
+     }else{r.phase='circle';r.power=0;r.match=false}
     }
    }else if(r.phase==='sns')r.status='SNS　'+r.word+' / 3'
    if(r.t>=r.dur&&!r.done)end(r,false,'下課鐘響了！')
   },
   draw(r){
    scene('classroom')
-   const second=r.phase==='sns'||r.phase==='won',correct=r.phase==='won'||r.phase==='flight'&&r.match&&r.t-r.fired>.5
+   const second=r.phase==='sns'||r.phase==='won',correct=r.phase==='won'||r.phase==='flight'&&r.match&&r.t-r.fired>=flightTime(r)
    classmates(r,correct||r.preview&&r.anim%3.9>1.85)
    box(24,18,552,220,18,'#875738',ink,4)
    box(33,26,534,201,13,'#fff4dd','#eeb578',3)
-   tag(second?'問 2':'問 1',102,61,98,'#cf3439',white,22,42)
-   label(second?'SNS は何の略？':'円すいを書きなさい',350,60,31,ink,378)
+   tag(second?'問 2':'問 1',91,61,86,'#cf3439',white,22,42)
+   label(second?'SNS は何の略？':'円すいを書きなさい',second?350:289,60,30,ink,second?378:288)
+   if(!second)tag('×'+slideRates[r.slide].toFixed(1),496,61,99,ink,gold,25,42)
    if(!second)sketch(r)
    else{
     phrase.forEach((word,j)=>{
@@ -307,7 +314,15 @@
    }else if(!second&&r.holdAt!==null&&r.phase!=='flight'){
     tag(r.power<.65?'蓄力中…':r.power<=.87?'放手！':'太遠了！',300,468,184,r.power<.65?ink:r.power<=.87?jade:pink,white,26)
    }
-   if(!r.done)tag(second?'Speak　nice　speak':'えんすい　→　円＋スイー',300,555,441,ink,gold,25,51)
+   if(!r.done){
+    if(second)tag('Speak　nice　speak',300,555,441,ink,gold,25,51)
+    else{
+     box(38,529,524,51,25,ink)
+     label((r.slide+1)+' / '+slideRates.length,107,556,26,white,97)
+     line(169,541,169,569,2,'#fff6')
+     label('えんすい　→　円＋スイー',363,556,25,gold,360)
+    }
+   }
   }
  }
 
@@ -497,6 +512,43 @@
    circle(31,-66+cos(a)*23,5.5,skin)
   },side,1)
  }
+ // One clock per turn. The marker crosses the centre at notes[i]; the two
+ // edges are notes[i] ± half*travel, including the late half of a jump.
+ function awayFrom(value,lo,hi,gap){
+  // Uniform choice among the two allowed intervals, excluding tiny changes.
+  const left=Math.max(0,value-gap-lo),right=Math.max(0,hi-value-gap)
+  const p=Math.random()*(left+right)
+  return p<left?lo+p:hi-(p-left)
+ }
+ function planJumps(start,target,tempo,help){
+  const turns=[],notes=[]
+  let open=start+1
+  for(let i=0;i<target;i++){
+   const n=i+1,prev=turns[i-1]
+   const shift=!help&&n>=50,resize=!help&&((n>=40&&n<50)||n>=60)
+   const centre=shift?awayFrom(prev.centre,.47,.8,.105):.655
+   const regular=help?tempo:Math.max(.45,tempo-.045*Math.floor(i/8))
+   const travel=shift?(n<60?.625:.586):((i?notes[i-1]+regular:start+2.05)-open)/centre
+   const base=help?.267:Math.max(.081,.133-.006*Math.floor(i/8))
+   const half=resize?awayFrom(prev.half,.105,.189,.03):shift?.135:base/travel
+   const note=open+travel*centre
+   turns.push({open,centre,half,travel,shift,resize})
+   notes.push(note)
+   open=note+travel*half
+  }
+  return {turns,notes}
+ }
+ function jumpGauge(r){
+  const turn=r.turns[r.beat],prev=r.turns[r.beat-1]
+  const x=clamp((r.t-turn.open)/turn.travel)
+  // The nearest possible left edge is at .281. Let the band settle before
+  // the marker can reach it, so a hit never turns into a miss mid-jump.
+  const stop=Math.min(turn.shift?prev.centre:turn.centre,turn.centre)-Math.max(turn.resize?prev.half:turn.half,turn.half)-.02
+  const t=reduced?1:clamp(x/stop),ease=t*t*(3-2*t)
+  const centre=turn.shift?prev.centre+(turn.centre-prev.centre)*ease:turn.centre
+  const half=turn.resize?prev.half+(turn.half-prev.half)*ease:turn.half
+  return {x,centre,half}
+ }
  function ropeScene(r,live){
   const next=r.notes[r.beat],span=r.beat===0?r.tempo:r.notes[r.beat]-r.notes[r.beat-1]
   const delta=next-r.t
@@ -548,7 +600,7 @@
    tag(preview?'11 人一起跳！':'預備…',300,511,329,ink,white,31,59)
    return
   }
-  const timer=clamp(delta/span),align=contact||delta<=.012
+  const timer=clamp(delta/span,-.45,1),align=contact
   const nextStep=Math.min(r.target,r.beat+1)
   tag((r.help?'救濟':'挑戰')+'  '+r.target+' 回',113,57,203,ink,gold,25,49)
   tag(r.hits+' / '+r.target,493,57,190,r.help?jade:'#cd381e',white,30,49)
@@ -560,14 +612,15 @@
    const pos=r.hits%2?448:138
    at(pos,157,r.hits%2?.07:-.07,()=>pop(r.lastJump,0,0,32,r.clean?gold:'#ff7d51',198))
   }
-  // Linear cue is a second, non-flashing marker. Its right edge is the low point.
+  const gauge=jumpGauge(r)
+  const cursor=76+445*gauge.x,centre=76+445*gauge.centre,radius=445*gauge.half
   box(38,464,524,98,22,'#132c49eb')
   label('橙圈與白圈重合時按一下',300,492,23,milky,480)
   box(76,519,445,15,8,'#435775')
-  box(76,519,445*(1-timer),15,8,'#f08a32')
-  box(521-445*r.window/span,515,445*r.window/span,23,7,'#ffd142')
-  line(521,508,521,544,5,white)
-  circle(76+445*(1-timer),526,11,align?gold:'#ff6544',white,2.5)
+  box(76,519,cursor-76,15,8,'#f08a32')
+  box(centre-radius,515,radius*2,23,7,'#ffd142')
+  line(centre,508,centre,544,5,white)
+  circle(cursor,526,11,align?gold:'#ff6544',white,2.5)
  }
 
  function fall(r,why){
@@ -601,14 +654,13 @@
  }
  const ropeLevel={
   title:'11人の大縄跳び',short:'跳大繩',goal:'11 人一起跳 80 下',
-  hint:'橙圈縮至與白圈重合時按一下。繩子會逐漸加快，太早、太遲或漏跳都要重來。',pads:['跳！'],
+  hint:'兩圈重合時按一下。第 40 跳起黃區會伸縮，第 50 跳起改為左右移動，第 60 跳起兩種變化同時出現。',pads:['跳！'],
   init(r){
    const help=mercy,show=help&&bowPending
    const target=help?8:80,tempo=help?1.05:.81,start=show?4.32:0
-   const notes=[start+2.05]
-   for(let j=1;j<target;j++)notes.push(notes[j-1]+(help?tempo:Math.max(.45,.81-.045*Math.floor(j/8))))
-   Object.assign(r,{help,show,notes,target,tempo,beat:0,window:help?.267:.133,phase:show?'bow':'intro',
-    start,dur:notes.at(-1)+.43,launched:-4,cuing:-1,nextCue:-1,clean:false,hiddenEvent:false})
+   const {turns,notes}=planJumps(start,target,tempo,help)
+   Object.assign(r,{help,show,notes,turns,target,tempo,beat:0,window:turns[0].half*turns[0].travel,phase:show?'bow':'intro',
+    start,dur:notes.at(-1)+turns.at(-1).half*turns.at(-1).travel+.35,launched:-4,landed:true,cuing:-1,nextCue:-1,clean:false,hiddenEvent:false})
   },
   tap(r,k){
    if(r.done||r.phase!=='rope'||r.hits>r.beat)return
@@ -656,11 +708,10 @@
    }
    if(r.phase!=='rope')return
    const target=r.notes[r.beat],when=target-t
-   r.window=r.help?.267:Math.max(.081,.133-.006*Math.floor(r.beat/8))
    if(r.beat!==r.cuing&&when<.27){r.cuing=r.beat;SFX.play('whoosh')}
-   if(r.nextCue!==r.beat&&when<=.024){r.nextCue=r.beat;SFX.play('tick')}
+   if(r.nextCue!==r.beat&&when<=0){r.nextCue=r.beat;SFX.play('tick')}
    if(r.hits===r.beat&&when< -r.window)return fall(r,'慢了一點！')
-   if(r.hits>r.beat&&t-r.launched>=.234&&!r.landed){
+   if(t-r.launched>=.234&&!r.landed){
     r.landed=true;SFX.play('land')
    }
    r.status=r.hits+' / '+r.target+' 下'
@@ -669,7 +720,10 @@
      if(t-r.launched<.34)return
      r.phase='won';window.resetRope();SFX.play('crowd')
      end(r,true,'11 人成功跳過 '+r.target+' 下！',1.5)
-    }else r.beat++
+    }else{
+     const turn=r.turns[++r.beat]
+     r.window=turn.half*turn.travel
+    }
    }
   },
   draw(r){

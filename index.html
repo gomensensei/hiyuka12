@@ -18,7 +18,7 @@
 <body>
 <div id="scene"></div>
 <header>
-<button id="brand" aria-label="返回首頁"><b>48</b>Tool48</button>
+<a id="brand" href="https://tool48.com/" target="_blank" rel="noopener"><b>48</b>Tool48</a>
 <div class="tools"><button id="language" aria-label="語言">繁</button><button id="music" aria-label="背景音樂">♫</button><button id="sound" aria-label="音效"></button><button id="help" aria-label="遊戲說明"></button><button id="pause" aria-label="暫停" hidden></button></div>
 </header>
 <main id="home">
@@ -49,6 +49,10 @@
 <div id="pads" data-analytics-ignore></div>
 </section>
 </main>
+<footer id="footer">
+<nav><a href="https://tool48.com/" target="_blank" rel="noopener noreferrer">Tool48</a> · <a href="https://tool48.com/game" target="_blank" rel="noopener noreferrer">遊戲</a> · <a href="https://tool48.com/#tools" target="_blank" rel="noopener noreferrer">工具一覽</a> · <a href="https://tool48.com/privacy.html" target="_blank" rel="noopener noreferrer">私隱及須知</a> · <a href="https://tool48.com/contact.html" target="_blank" rel="noopener noreferrer">聯絡我們</a></nav>
+<div>此非官方遊戲由粉絲 ゴメン先生(gomensensei) 製作，與 AKB48、DH 及主辦單位並無關聯。</div>
+</footer>
 <dialog id="sheet"><form method="dialog"><button aria-label="關閉" id="close">×</button></form><article></article></dialog>
 <script src="wardrobe.js"></script>
 <script src="cast.js"></script>
@@ -70,6 +74,7 @@ if(location.protocol==='https:' && ['tool48.com','www.tool48.com'].includes(loca
 <script src="cycle.js"></script>
 <script src="levels.js"></script>
 <script src="school.js"></script>
+<script src="orbit.js"></script>
 <script src="share.js"></script>
 <script src="game.js"></script>
 </body>

@@ -38,20 +38,41 @@ function chip(k,x,y,h=74,scale=1){
  label(['かに','恐竜','ひゆか'][k],34,0,31,white,118,'','Pop')
  },scale)
 }
+const towerRounds=[{goal:10,time:14,bonus:60},{goal:20,time:20,bonus:90},{goal:30,time:24,bonus:130}]
+function newTower(g){
+ const {goal,time}=towerRounds[g.round]
+ g.stack=Array.from({length:7},(_,i)=>!g.round&&i<3?i:rand(3))
+ g.goal=goal;g.dur=time;g.roundHits=0;g.t=0;g.alertAt=0;g.pauseUntil=0
+ g.checkpoint={round:g.round,hits:g.hits,points:g.points}
+ g.status='0 / '+goal+' 層'
+}
 levels.push({
- title:'かに、恐竜、ひゆか',short:'福井三寶',pads:['かに','恐竜','ひゆか'],goal:'連續打飛 10 層',hint:'看最底一層，按相同顏色的按鈕。按錯一次，整座塔就會倒下！',
- init(g){g.dur=14;g.stack=Array.from({length:7},(_,i)=>i===0?0:i===1?1:i===2?2:rand(3));g.flying=[]},
+ title:'かに、恐竜、ひゆか',short:'福井三寶',pads:['かに','恐竜','ひゆか'],goal:'三輪挑戰 10 → 20 → 30 層',hint:'看最底層，按相同顏色。三輪各打飛 10、20、30 層。按錯整座塔就會倒下，重試時由本輪開始。',
+ init(g){g.round=0;g.flying=[];newTower(g)},
+ resumeRound:newTower,
  tap(g,k){
+  if(g.pauseUntil)return
   if(k!==g.stack[0]){miss(g,'倒下了！',300,330);SFX.play('crash');return end(g,false,'看清最底層再出手',1.18)}
   g.flying.push({k,t:g.anim,side:g.hits%2?1:-1})
   g.stack.shift();g.stack.push(rand(3))
-  award(g,70,425,468,'thump')
+  g.roundHits++;award(g,12,425,468,'thump')
   SFX.voice(['kani','kyoryu','hiyuka'][k])
   SFX.play('knock')
-  if(g.hits===5||g.hits===8){feedback(g,g.hits+' HIT！',105,140,gold);SFX.play('good')}
-  if(g.hits===10){g.points+=Math.round(300*clamp((g.dur-g.t)/10));end(g,true,'十連擊！')}
+  g.status=g.roundHits+' / '+g.goal+' 層'
+  if(g.roundHits===g.goal){
+   g.points+=Math.round(towerRounds[g.round].bonus*clamp((g.dur-g.t)/(g.dur-.31*g.goal)))
+   if(g.round===2)return end(g,true,'三輪完成！共 60 層')
+   SFX.play('levelup');g.pauseUntil=g.anim+1.12;g.clock=g.dur-g.t
+   burst(96,119,12,'star',gold)
+  }else if(g.roundHits%5===0){feedback(g,g.roundHits+' HIT！',103,156,gold);SFX.play('good')}
  },
- tick(g){g.status=g.hits+' / 10 層';if(g.t>=g.dur)end(g,false,'時間到了')},
+ tick(g){
+  if(g.pauseUntil){
+   if(g.anim>=g.pauseUntil){g.round++;newTower(g);delete g.clock;SFX.play('focus')}
+   return
+  }
+  if(g.t>=g.dur)end(g,false,'時間到了')
+ },
  draw(g){
   scene('bg-tower');const t=g.anim,d=g.done&&!g.ok?g.after:0
   const spring=clamp(1-(t-g.flash)*4)
@@ -82,7 +103,12 @@ levels.push({
    for(let j=-40;j<42;j+=16)box(j,-44,12,78,5,'#ff6259',ink,2)
    box(-43,-15,99,15,6,gold,ink,3)
   })
-  tag('× '+g.hits,518,69,110,ink,gold,32,60)
+  tag('R '+(g.round+1)+' / 3',90,64,136,ink,white,26,47)
+  tag(g.roundHits+' / '+g.goal,508,64,150,ink,gold,29,53)
+  if(g.pauseUntil){
+   tag('ROUND '+(g.round+1)+'  CLEAR!',300,260,418,ink,gold,36,72)
+   tag('NEXT  × '+towerRounds[g.round+1].goal,300,340,258,pink,white,34,58)
+  }
   if(!g.hits&&g.preview)tag('從這裏開始',300,567,190)
  }
 })
@@ -160,22 +186,22 @@ levels.push({
 const dishes=['chicken','tomato','lettuce','cucumber','eggHalf','corn','avocado','radish']
 function saladStack(){
  const snacks=[]
- for(let i=0;i<4;i++){
+ for(let i=0;i<10;i++){
   // Include the three signature ingredients every round and rotate the garnish.
-  snacks.push('salad',...mix(dishes.filter((_,k)=>k!==7-i)))
+  snacks.push('salad',...mix(dishes.filter((_,k)=>k!==7-i%5)))
  }
  return snacks
 }
 levels.push({
- title:'サラダ坂川',short:'サラダ坂川',pads:['大口吃！'],goal:'吃完 32 口沙律',hint:'連按「大口吃」或空白鍵，吃掉整座沙律山。雞胸、番茄、生菜，愈快吃完分數愈高！',
- init(g){g.dur=12;g.items=saladStack();g.bites=[]},
+ title:'サラダ坂川',short:'サラダ坂川',pads:['大口吃！'],goal:'吃完 80 口沙律',hint:'連按「大口吃」或空白鍵，吃掉整座沙律山。雞胸、番茄、生菜，愈快吃完分數愈高！',
+ init(g){g.dur=24;g.items=saladStack();g.bites=[]},
  tap(g){
   const x=g.hits;g.bites.push({food:g.items[x],t:g.anim})
-  award(g,20,239,383,['lettuce','radish','cucumber','salad'].includes(g.items[x])?'crunch':'bite')
+  award(g,8,239,383,['lettuce','radish','cucumber','salad'].includes(g.items[x])?'crunch':'bite')
   if((x+1)%8===0){burst(238,332,13,'star','#d9f376');SFX.play('combo')}
-  if(g.hits===32){g.points+=Math.round(360*clamp((12-g.t)/7));end(g,true,'完食！')}
+  if(g.hits===g.items.length){g.points+=Math.round(360*clamp((g.dur-g.t)/(g.dur-12)));end(g,true,'完食！')}
  },
- tick(g){g.status='剩下 '+(32-g.hits)+' 份';if(g.t>=g.dur)end(g,false,'還有 '+(32-g.hits)+' 份！')},
+ tick(g){g.status='剩下 '+(g.items.length-g.hits)+' 份';if(g.t>=g.dur)end(g,false,'還有 '+(g.items.length-g.hits)+' 份！')},
  draw(g){
   scene('bg-training');let a=g.anim-g.flash,busy=a<.15
   at(531,332,-.02,()=>{
@@ -193,56 +219,72 @@ levels.push({
    c.beginPath();c.moveTo(-110,0);c.quadraticCurveTo(-94,32,0,27);c.quadraticCurveTo(94,32,110,0);c.fillStyle='#c1deda';c.fill()
    c.beginPath();c.ellipse(0,0,110,17,0,0,tau);c.fillStyle='#fffbed';c.fill()
   })
+  tag((Math.min(10,1+Math.floor(g.hits/8)))+' / 10',103,46,144,ink,white,25,48)
   const shift=clamp(1-a*9)*56
-  for(let j=Math.min(7,31-g.hits);j>=0;j--)sprite(g.items[j+g.hits],145+sin(j+g.anim*5)*4,430-j*54-shift,190,131,sin(j*4)*.06)
+  for(let j=Math.min(7,g.items.length-1-g.hits);j>=0;j--)sprite(g.items[j+g.hits],145+sin(j+g.anim*5)*4,430-j*54-shift,190,131,sin(j*4)*.06)
   for(const b of g.bites){
    const q=(g.anim-b.t)/.16;if(q>=1)continue
    sprite(b.food,145+216*q,423-111*q-68*sin(q*Math.PI),154-109*q,106-75*q,q*.9)
   }
-  for(let j=0;j<Math.floor(g.hits/8);j++)box(380,499-j*10,165,13,6,'#fffbed','#b1cdca',3)
-  tag((32-g.hits)+' 份',147,549,172,ink,gold,29,55)
-  if(g.hits>0)meter(318,550,242,g.hits/32,'#8dec65')
+  for(let j=0;j<Math.floor(g.hits/8);j++)box(380,509-j*6,165,13,6,'#fffbed','#b1cdca',3)
+  tag((g.items.length-g.hits)+' 份',147,549,172,ink,gold,29,55)
+  if(g.hits>0)meter(318,550,242,g.hits/g.items.length,'#8dec65')
   if(g.hits>0&&g.hits%8===0&&a<.47){speedLines(a);pop('サラダ！',422,76,37,jade,300)}
  }
 })
 const cams=['photo','locker','egg'],locations=['相片牆','儲物櫃','座椅試蛋']
+const shotIntervals=[.73,.61,.49,.39]
 function rollCues(g){
- g.cues=Array.from({length:g.hits?4:3},()=>rand(3));g.index=0;g.show=g.t+g.cues.length*.73+.35;g.next=g.t;g.beat=-1
+ const count=g.round+3
+ g.cues=[]
+ for(let i=0;i<count;i++){
+  const last=g.cues[i-1]
+  // Keep repeat cues, but avoid an entire run on the same camera.
+  g.cues.push(i>=2&&last===g.cues[i-2]?(last+1+rand(2))%3:rand(3))
+ }
+ g.interval=shotIntervals[g.round];g.next=g.t+(g.round ? .75 : 0)
+ g.index=0;g.show=g.next+count*g.interval+.32;g.beat=-1
 }
 levels.push({
- title:'新劇場介紹',short:'新劇場直播',pads:locations,goal:'記住兩組鏡頭次序',hint:'先記住導播的 3 個提示。斷訊後按原次序切換鏡頭。第二輪有 4 個提示，按錯會扣分。',
- init(g){g.dur=21;rollCues(g)},
+ title:'新劇場介紹',short:'新劇場直播',pads:locations,goal:'記住四輪鏡頭次序',hint:'記住導播提示，斷訊後依序切換。四輪分別有 3、4、5、6 個鏡頭，提示愈來愈快。按錯會扣分。',
+ init(g){g.round=0;g.dur=34;rollCues(g)},
  tap(g,k){
   if(g.t<g.show)return
   if(k!==g.cues[g.index])return miss(g,'切錯鏡頭！',300,440)
-  g.index++;award(g,110,160,270,'shutter')
+  g.index++;award(g,44,160,270,'shutter')
   if(g.index===g.cues.length){
-   if(g.hits===7){g.points+=Math.max(0,230-60*g.bad);return end(g,true,'直播大成功！')}
+   if(g.round===3){g.points+=Math.max(0,208-52*g.bad);return end(g,true,'直播大成功！')}
+   g.round++;SFX.play('levelup')
    rollCues(g)
   }
  },
  tick(g){
-  g.status='已切換 '+g.hits+' / 7'
+  g.status='已切換 '+g.hits+' / 18'
   if(g.t>=g.dur)return end(g,false,'直播時間到了')
-  const b=Math.floor((g.t-g.next)/.73)
+  if(g.t<g.next)return
+  const b=g.t>=g.show?g.cues.length:Math.min(g.cues.length-1,Math.floor((g.t-g.next)/g.interval))
   if(b!==g.beat){g.beat=b;if(b<g.cues.length)SFX.play('cue'+g.cues[b]);else if(b===g.cues.length)SFX.play('static')}
  },
  draw(g){
-  let j=g.preview?Math.floor(g.anim/.73)%3:Math.floor((g.t-g.next)/.73)
-  const showing=g.t<g.show,sel=showing?g.cues[j]:g.cues[g.index-1],k=sel??-1
+  let j=g.preview?Math.floor(g.anim/g.interval)%3:Math.floor((g.t-g.next)/g.interval)
+  const showing=g.t<g.show
+  if(showing)j=Math.min(j,g.cues.length-1)
+  const sel=showing?g.cues[j]:g.cues[g.index-1],k=sel??-1
   scene('bg-'+(['wall','lockers','seats'][k]||'auditorium'))
   tag('● LIVE',93,49,132,pink,white,24,46)
-  tag(showing?'導播提示  '+Math.min(j+1,g.cues.length)+' / '+g.cues.length:'斷訊！輪到你',421,49,286,ink,gold)
+  tag('R '+(g.round+1)+'/4',213,49,94,ink,white,21,43)
+  tag(j<0?'預備…':showing?'導播提示  '+Math.min(j+1,g.cues.length)+' / '+g.cues.length:'斷訊！輪到你',421,49,286,ink,gold)
   actor('guide'+Number(showing||g.anim-g.flash<.42),438,256+sin(g.anim*4)*4,1.15,.06)
-  if(k>=0){
+  if(j<0){tag('ROUND '+(g.round+1),162,319,246,ink,gold,35,64);pop('SPEED UP!',162,388,34,pink,253)}
+  else if(k>=0){
    at(145,352,-.06,()=>{
     box(-92,-78,184,150,22,milk,colors[k],7);sprite(cams[k],0,-27,91,91,.06)
     tag(locations[k],0,38,170,colors[k],white,24,46)
-   },reduced?1:1+.085*Math.sin((g.anim% .73)*15)*Math.exp(-6*(g.anim%.73)))
+   },reduced?1:1+.1*sin(Math.PI*clamp((g.t-g.next-j*g.interval)/.24)))
   }else pop('？',152,273,108,gold)
   if(!reduced&&!showing&&g.t-g.show<.26)for(let i=0;i<32;i++)box(0,rand(600),600,rand(10),0,'#ffffff78')
   box(20,488,560,90,23,'#14334ded')
-  const gap=111
+  const gap=Math.min(111,541/g.cues.length)
   g.cues.forEach((v,i)=>{
    const x=300+(i-(g.cues.length-1)/2)*gap
    let lit=showing?j===i:i<g.index
@@ -252,8 +294,8 @@ levels.push({
  }
 })
 
-// The supplied recording has 42 playable members in this order. No lyric transcription.
-const quizDeck=window.clueRows.map((row,i)=>[row[0],row[{'zh-HK':1,ja:2,en:3}[window.lang]||1],i+1,row[2]])
+// Keep each answer in the language of the supplied performance, including on translated menus.
+const quizDeck=window.clueRows.map(([nick,,line],i)=>[nick,line,i+1])
 function pickQuestion(g){
  g.options=mix([g.qs[g.index],...mix(quizDeck.filter(row=>row!==g.qs[g.index])).slice(0,2)])
  g.selection=-1;g.chosen=false;g.start=g.t;g.labels=g.options.map(v=>v[1]);g.replayEnded=0
@@ -276,7 +318,7 @@ function studioMic(x,y,scale){
  },scale)
 }
 levels.push({
- title:'AKB あるある',short:'AKB あるある',pads:['A','B','C'],goal:'暱稱配對大會',hint:'依照陽香的武道館 MC，選出暱稱對應的笑點。每題 8 秒，答對過半即可過關。',
+ title:'AKB あるある',short:'AKB あるある',pads:['A','B','C'],goal:'暱稱配對大會',hint:'看暱稱，選出陽香寫的下一句。選項保留影片的日文原句，每題 8 秒，答對過半即可過關。',
  init(g){g.qs=mix(quizDeck).slice(0,3+rand(3));g.dur=8;g.index=0;pickQuestion(g)},
  tap(g,k){
   if(g.chosen)return
@@ -304,13 +346,13 @@ levels.push({
  draw(g){
   scene('bg-booth')
   const ok=g.chosen&&g.answer===g.selection
-  const [name,punchline,id,ja]=g.qs[g.index]
+  const [name,punchline,id]=g.qs[g.index]
   if(!g.chosen){
    tag('●  REC  /  あるある',300,48,293,ink,gold,24)
    actor('mc'+Number(g.anim%3.8>3.28),348,238+sin(g.anim*4)*2,1.21,-.03)
    studioMic(114,268,1.08)
    tag(name,300,465,450,pink,white,42,76)
-   tag('陽香が言ったのは…？',300,548,403,ink,white,24,52)
+   tag('♪  ＿＿＿＿＿＿  ？',300,548,403,ink,white,26,52)
   }else{
    const t=g.t-g.reveal,h=218,side=298
    const bounce=reduced?1:1-.24*Math.exp(-9*t)*cos(t*21)
@@ -337,9 +379,10 @@ levels.push({
    }
    {
     if(ok)pop('あるある！',300,49,45,gold)
-    tag(name,300,410,454,pink,white,32,55)
-    tag(punchline,300,478,528,ok?jade:ink,white,26,54)
-    if(window.lang!=='ja'&&!g.done)tag(ja,300,544,510,white,ink,23,51)
+    tag(name,300,391,376,pink,white,30,49)
+    const parts=punchline.split('　')
+    box(21,424,558,parts.length>1?97:75,21,ok?'#00696d':ink,white,3)
+    parts.forEach((text,i)=>label(text,300,parts.length>1?452+i*42:462,30,white,534))
    }
   }
  }
@@ -393,32 +436,35 @@ levels.push({
  }
 })
 function setupStamp(g){
- g.center=g.t+choose([1.55,1.88,2.18]);g.chosen=false;g.called=0;g.freeze=0;g.curtain=false
+ // The curtain, cue intervals, travelling heart and judgement use one scaled beat.
+ g.rate=g.rates[g.index]
+ g.dur=.32+1.375/g.rate;g.clock=g.dur;g.center=g.t+g.dur-.215/g.rate
+ g.chosen=false;g.called=0;g.freeze=0;g.curtain=false
 }
-function heartGauge(g){return g.preview?(g.anim%1.9-1.46):g.t-g.center}
+function heartGauge(g){return g.preview?(g.anim%1.9-1.46):(g.t-g.center)*g.rate}
 levels.push({
- title:'だ〜いちゅき',short:'だ〜いちゅき',pads:['蓋印！'],goal:'蓋中 3 個心形印章',hint:'聽兩下提示音，等紅色心形落在白線上時按一次。五次機會，愈接近中心愈高分。',
- init(g){g.dur=18;g.index=0;setupStamp(g)},
+ title:'だ〜いちゅき',short:'だ〜いちゅき',pads:['蓋印！'],goal:'蓋中 3 個心形印章',hint:'每次揭幕快慢不同。跟着兩下提示音，在第三拍心形到達白線時蓋印。五次中蓋中三次過關。',
+ init(g){g.rates=[1,...mix([.67,1.32,.86,1.52])];g.index=0;setupStamp(g)},
  tap(g,k){
   if(g.chosen)return
   g.chosen=true;g.freeAt=g.t;g.freeze=heartGauge(g)
   g.match=k>=0&&Math.abs(g.freeze)<=.215
   if(g.match){
    award(g,Math.abs(g.freeze)<.085?200:140,120,328,'stamp',true)
-   burst(466,355,17,'heart');burst(136,320,9,'heart');clip('stamp');SFX.play('smooch')
+   burst(466,355,17,'heart');burst(136,320,9,'heart');if(!clip('stamp'))SFX.play('smooch')
   }else miss(g,g.freeze<0?'太早了！':'太遲了！',300,482)
  },
  tick(g){
   g.status='蓋中 '+g.hits+' / 3'
+  if(!g.chosen)g.clock=Math.max(0,g.center-g.t+.215/g.rate)
   if(!g.chosen){
    let q=heartGauge(g)
    if(q>-.82&&!g.curtain){g.curtain=true;SFX.play('curtain')}
    while(g.called<2&&q>=-.88+g.called*.44){SFX.play('cue'+g.called);g.called++}
-   if(q>.24)this.tap(g,-1)
-  }else if(g.t-g.freeAt>1.06&&!Clips.active()){
-   g.index++
-   if(g.index===5)return end(g,g.hits>=3,'蓋中 '+g.hits+' / 5 次')
-   setupStamp(g)
+   if(q>.215)this.tap(g,-1)
+  }else if(g.t-g.freeAt>(g.match?1.55:1.06)&&!Clips.active()){
+   if(g.index===4)return end(g,g.hits>=3,'蓋中 '+g.hits+' / 5 次')
+   g.index++;setupStamp(g)
   }
  },
  draw(g){
@@ -436,6 +482,8 @@ levels.push({
   line(71,edge,300,edge+68,5,'#aa2337');line(300,edge+68,529,edge,5,'#aa2337')
   if(progress<.46)sprite('heart',300,edge-117,94)
   c.restore()
+  tag((g.index+1)+'/5',40,51,72,ink,white,22,40)
+  tag('×'+g.rate.toFixed(2),544,51,107,ink,gold,21,40)
   const y=305+q*308
   box(531,237,67,136,10,'#6acedc')
   box(530,300,70,10,3,white)
@@ -446,10 +494,33 @@ levels.push({
   else if(!g.chosen&&progress>.54)tag(q<-.36?'だ〜':q<-.215?'い…':'ちゅき！',300,455,152,ink,milk,31,54)
  }
 })
-const beatTime=[0,1,2,3,5,6,6.75,7.5,9,10,10.75,11.5,13,13.75,14.5,15.25]
+// Phrases start on the downbeat. Pick one of two patterns in each bar after the count-in.
+function raceScore(){
+ const bars=[[0,1,2,3],choose([[0,.625,2,2.625],[0,1.5,2.125,3.375]]),
+             choose([[0,1.375,2,2.625],[0,.625,1.25,3]]),
+             choose([[0,1,2.25,2.875],[0,1.5,2.125,2.75]])]
+ return bars.flatMap((bar,j)=>bar.map((beat,k)=>({t:1.65+(beat+j*4)*.64,k:k%2})))
+}
+function finishTape(g){
+ // Keep the tape intact right through the last input, even with 12 perfect early steps.
+ const crossed=g.done&&g.ok
+ const split=crossed?(reduced?1:clamp(g.after/.31)):0
+ const dip=11+26*split
+ for(const side of [-1,1]){
+  at(300+side*300,390,side*split*.19,()=>{
+   const len=302-split*160
+   for(const [offset,col,w] of [[0,'#ad2843',21],[0,'#ff4059',16],[-6,'#ffb0ab',3]]){
+    c.beginPath();c.moveTo(0,offset);c.quadraticCurveTo(-side*len*.48,dip*.26+offset,-side*len,dip+offset)
+    c.strokeStyle=col;c.lineWidth=w;c.lineCap='butt';c.stroke()
+   }
+   for(let i=20;i<len-6;i+=27)line(-side*i-2,dip*(i/len)**1.5-4,-side*i+2,dip*(i/len)**1.5+5,4,'#fff7de')
+  })
+ }
+ if(crossed)pop('GOAL！',300,345,54,gold)
+}
 levels.push({
- title:'れみひゅー 二人三足',short:'二人三足',pads:['外腳','綁腳'],goal:'合拍跑出 12 步',hint:'橙、藍標記移到左方白圈時，按相同顏色。留意中途的休拍與加速。16 拍中踏中 12 拍即可抵達終點。',
- init(g){g.notes=beatTime.map((v,i)=>({t:1.65+v*.61,k:i%2}));g.dur=g.notes.at(-1).t+.54;g.pre=0;g.stride=0},
+ title:'れみひゅー 二人三足',short:'二人三足',pads:['外腳','綁腳'],goal:'合拍跑出 12 步',hint:'配合白圈交替踏步。每局都有不同的休拍、切分和連拍。跑完整段 16 拍，踏中最少 12 拍才可衝線。',
+ init(g){g.notes=raceScore();g.dur=g.notes.at(-1).t+.54;g.pre=0;g.stride=0},
  tap(g,k){
   let n=g.notes.find(n=>!n.judged)
   if(!n||g.done)return
@@ -463,22 +534,23 @@ levels.push({
   feedback(g,perfect?'PERFECT':'GOOD',300,105,perfect?gold:jade)
  },
  tick(g){
-  if(g.pre<2&&g.t>=.43+g.pre*.61){g.pre++;SFX.play('tick')}
+  if(g.pre<2&&g.t>=.37+g.pre*.64){g.pre++;SFX.play('tick')}
   for(const n of g.notes)if(!n.played&&g.t>=n.t){n.played=true;SFX.play(n.k?'cue2':'cue0')}
   if(g.notes.some(n=>!n.judged&&g.t>n.t+.19))this.tap(g,-1)
-  g.status=Math.min(12,g.hits)+' / 12 步'
+  g.status=g.hits+' / 16 步'
   if(g.t>=g.dur)end(g,g.hits>=12,g.hits>=12?'一起衝線！':'還差 '+(12-g.hits)+' 步')
  },
  draw(g){
   scene('field')
-  let t=g.preview?(g.anim%2.44)+1.1:g.t
-  let p=g.preview?Math.floor(t/.61)%2:g.stride,scale=.73+.21*clamp(g.hits/12)
+  let t=g.preview?(g.anim%2.56)+1.1:g.t
+  let p=g.preview?Math.floor(t/.64)%2:g.stride,scale=.73+.21*clamp(g.hits/12)
   let y=153+g.hits*1.5-clamp(1-(g.anim-g.flash)*6)*13
   let x=99*scale
   for(let i=0;i<2;i++)actor((i?'runR':'runH')+p,300+(2*i-1)*x,y,scale)
   const tie=y+(348-p*45)*scale
   line(300-x+58*scale,tie,300+x-58*scale,tie,12,pink);star(300,tie,12,'#ff91a3',0,5)
-  if(g.hits>=12){line(0,390,226,406,18,pink);line(372,412,600,385,18,pink);pop('GOAL！',300,353,48,gold)}
+  finishTape(g)
+  if(!g.preview&&g.t>=1.4)meter(159,559,282,g.notes.filter(n=>n.judged).length/16,gold)
   box(24,20,552,58,28,'#102e47d9')
   circle(87,49,30,ink,white,5)
   for(let n of g.notes){
@@ -493,11 +565,34 @@ levels.push({
 const jokes=[
  ['蟹鉗要多少隻腳？','當然是 48 隻！'],['福井的恐龍…','也有握手券！'],['兩人三足的下一步…','是三人兩足！'],['我的沙律…','只有漢堡包！'],['今天的電台嘉賓…','是收音機！']
 ]
-function airNext(g){g.cycle=g.t;g.target=1.16+Math.random()*.9;g.index++;g.chosen=false;g.warn=0}
-function airTime(g){return g.preview?((g.anim%(g.target+.3))/g.target):(g.chosen?g.freeze:Math.max(0,(g.t-g.cycle-.28)/(g.target-.28)))}
+function airNext(g){
+ g.cycle=g.t;g.index++;g.chosen=false;g.warn=0;g.bounces=0
+ const [speed,...fake]=g.takes[g.index]
+ g.speed=speed;g.fake=fake
+ g.target=.28+fake.reduce((sum,t)=>sum+t,0)+speed
+ g.dur=g.target+.12*speed/(fake.length ? .76 : 1);g.clock=g.dur
+}
+// Spring back before the gold zone. Only the last pass can score.
+// The graph is shared by the slider, anticipation pose, sound and hit test.
+function airMotion(g){
+ let elapsed=(g.preview?g.anim%(g.target+.16):g.t-g.cycle)-.28
+ for(const [i,length] of g.fake.entries()){
+  if(elapsed<length){
+   const u=clamp(elapsed/length),start=i ? .24 : 0
+   if(u<.66)return {q:start+(.785-start)*sin(u/.66*Math.PI/2),backs:i}
+   return {q:.24+.545*cos((u-.66)/.34*Math.PI/2)**2,backs:i+1,pull:true}
+  }
+  elapsed-=length
+ }
+ const u=Math.max(0,elapsed/g.speed),start=g.fake.length ? .24 : 0
+ return {q:start+(1-start)*u,backs:g.fake.length}
+}
+function airTime(g){return g.chosen?g.freeze:airMotion(g).q}
 levels.push({
- title:'AKB48れみひゅーレディオ!!',short:'電台吐槽',pads:['吐槽！'],goal:'把握 3 次吐槽時機',hint:'等羚海說完笑話，指針進入黃色範圍才出手。五次機會，每次只能按一下。對白為遊戲原創。',
- init(g){g.index=-1;g.dur=18;g.lines=mix(jokes);airNext(g)},
+ title:'AKB48れみひゅーレディオ!!',short:'電台吐槽',pads:['吐槽！'],goal:'把握 3 次吐槽時機',hint:'羚海說話忽快忽慢，指針有時還會彈回。等指針進入黃區才吐槽。五次中命中三次過關。對白為遊戲原創。',
+ init(g){g.index=-1;g.lines=mix(jokes)
+  g.takes=[[1.56],...mix([[1.09],[1.23,.92],[.89,1.08]]),[.79,.8,.64]]
+  airNext(g)},
  tap(g,k){
   if(g.chosen)return
   let q=airTime(g);g.freeze=q;g.chosen=true;g.freeAt=g.t;g.match=k>=0&&q>=.86&&q<=1.12
@@ -510,7 +605,9 @@ levels.push({
   if(g.chosen&&Clips.active())g.lastSound=g.t
   g.status=g.hits+' / 3 次吐槽'
   if(!g.chosen){
-   const q=airTime(g)
+   const {q,backs}=airMotion(g)
+   g.clock=Math.max(0,g.cycle+g.dur-g.t)
+   if(backs>g.bounces){g.bounces=backs;g.warn=2;SFX.play('recoil')}
    if(q>g.warn*.16&&g.warn<6){SFX.play('talk');g.warn++}
    if(q>1.12)this.tap(g,-1)
   }else if(g.t-g.freeAt>1.63&&!Clips.active()&&g.t-(g.lastSound??-1)>.48){
@@ -523,9 +620,13 @@ levels.push({
   tag('● ON AIR',300,54,194,'#c3263f',white,29,58)
   const q=airTime(g),hit=g.chosen&&g.match,up=hit?44+26*sin(clamp((g.t-g.freeAt)*2)*Math.PI):0
   let blink=Number(sin(g.anim*22)>0)
-  if(!hit){tag(g.lines[g.index][Number(q>.69)],348,130,438,white,ink,26,51);line(448,149,461,168,10,white)}
+  const pulling=!g.chosen&&airMotion(g).pull
+  if(!hit){tag(g.lines[g.index][Number(q>.63&&g.t>=g.cycle+g.target-g.speed)],348,130,438,white,ink,26,51);line(448,149,461,168,10,white)}
   actor('airR'+(hit?1:blink*2),447,293+sin(g.anim*5)*3,1.04,-.09)
-  actor('airH'+(hit?1:0),152,296-up,1.04,hit?.13:.07)
+  const ready=!g.chosen&&q>.52
+  const kick=hit&&!reduced?sin((g.t-g.freeAt)*37)*Math.exp(-8*(g.t-g.freeAt)):0
+  actor('airH'+(hit?1:ready?2:0),152+(reduced?0:hit?28*kick:ready?-16*q:0),296-up,1.04,hit?.13+.12*kick:ready?-.075:.07)
+  if(pulling)pop('!?',149,128,47,gold,80)
   box(0,450,600,175,0,'#a35a43');box(0,450,600,20,2,'#e5a268')
   for(const x of [215,385]){
    line(x,469,x,395,10,ink);box(x-36,461,72,13,5,ink);sprite('mic',x,391,82,82,x<300?-1.52:.23)
@@ -541,17 +642,15 @@ levels.push({
   box(35,505,530,58,28,ink,white,4)
   box(52,522,496*clamp(q/1.27),24,12,'#1cc6b0')
   box(52+496*.86/1.27,514,496*.26/1.27,40,9,gold)
+  if(pulling)for(let i=0;i<2;i++){
+   const tip=78+496*q/1.27+18*i
+   line(tip+8,533,tip,517,4,white);line(tip+8,533,tip,549,4,white)
+  }
   box(47+496*clamp(q/1.27),499,12,68,6,white,ink,2)
  }
 })
 
-// Draw the trunk and each growing bough from their junctions, with the root flare on the meadow.
-const woodProfiles=[
- ['#6c4228','M-108 5Q-48 -1 -40 -32Q-23 -117 -65 -170Q-22 -157 -11 -130Q-2 -193 -38 -260Q11 -217 14 -175Q38 -200 47 -244Q65 -196 35 -147Q10 -82 38 -32Q52 -5 114 7Q58 7 21 0L30 16L-5 3L-75 12L-55 3Z'],
- ['#b56e3d','M-89 4Q-44 -3 -36 -30Q-23 -105 -41 -146Q-25 -142 -8 -114Q4 -170 -24 -237Q5 -210 12 -160Q38 -188 49 -222Q49 -193 30 -154Q4 -92 33 -28Q42 -10 78 1L20 -7L22 7L-7 -3L-57 8L-36 -4Z'],
- ['#d8944e','M-61 -1Q-20 -10 -31 -92Q-7 -47 -20 -19L-7 -31Q-14 -8 -61 -1ZM-19 -140Q8 -135 -9 -199Q20 -177 1 -95Z'],
- ['#864628','M0 -6Q19 -30 10 -99Q32 -25 17 -24L29 -22L14 -14L18 3ZM-29 -76Q-22 -23 -37 -18Q-31 -34 -29 -76ZM73 4L22 -4L3 -18L10 -28Q26 -8 73 4Z']
-].map(([col,path])=>[col,new Path2D(path)])
+// Shared foliage and gardening tools for the final stage.
 const leaves=[
  ['#195d46','M-94 -2C-105 -21 -93 -37 -75 -39Q-73 -65 -36 -61Q-7 -82 17 -60C44 -69 84 -49 77 -27Q110 -15 92 11Q98 29 66 33Q50 55 23 47Q3 65 -29 46Q-56 58 -71 37Q-103 33 -94 -2Z'],
  ['#328147','M-93 3Q-104 -30 -74 -38Q-69 -66 -36 -59Q-10 -80 15 -59C45 -68 79 -50 75 -24Q102 -17 91 3Q61 -3 60 11Q51 31 18 22Q-5 43 -24 28C-54 39 -57 5 -68 12Q-88 21 -93 3Z'],
@@ -563,55 +662,6 @@ const leaves=[
 function leafMass(x,y,size,angle=0,reverse=1){
  if(size<.035)return
  at(x,y,angle,()=>{for(const [colour,path] of leaves){c.fillStyle=colour;c.fill(path)}},size*reverse,size)
-}
-function drawTree(g){
- const t=g.anim,p=g.preview?.69:g.size,f=g.done&&g.ok?clamp(g.after*1.5):0
- const h=58+297*p,w=4+32*p
- const beat=reduced?0:Math.sin(Math.PI*clamp((t-(g.pulse??-1))*4))
- c.beginPath();c.ellipse(300,488,44+p*96,11+5*p,0,0,tau);c.fillStyle='#44532552';c.fill()
- at(300,478,0,()=>{
-  const a=clamp((p-.04)*2),arm=(x,y,side,size)=>{
-    if(size<.01)return
-    const v=y+95*size
-    for(const [col,d] of [['#744129',16],['#b9703c',12],['#d69251',4]]){
-     c.beginPath()
-     c.moveTo(side*5,v+d*size)
-     c.quadraticCurveTo(x*.48,y+18*size+d*size,x,y)
-     c.quadraticCurveTo(x*.44,y+39*size+2*d*size,side*4,v+2*d*size)
-     c.fillStyle=col;c.fill()
-    }
-  }
-  const sway=reduced?0:.014*sin(t*2.2)*p
-  at(0,0,sway,()=>{
-   // Fill the gaps behind the branches with darker, more distant foliage.
-   if(a>.01){
-    c.beginPath();c.ellipse(0,-h*.86,233*a,108*a,0,0,tau)
-    c.fillStyle='#226b40';c.fill()
-   }
-   const clusters=[]
-   for(let j=0;j<6;j++){
-    const k=clamp((p-.08-.075*j)*2.15),side=j%2?-1:1
-    const x=side*(j>3?85:j>1?146:201)*k
-    const y=-h*(.52+.06*j)-40*k
-    arm(x,y,side,k)
-    clusters.push([x,y-10*k,k*(.85+j*.035),side*(.18-j*.045),side])
-   }
-   at(0,0,0,()=>{for(const [col,part] of woodProfiles){c.fillStyle=col;c.fill(part)}},w/35,h/254)
-   if(p<.23)for(const d of [-1,1])at(2,-h*.76,-.36*d,()=>{
-    c.beginPath();c.moveTo(0,0);c.quadraticCurveTo(17*d,-28,45*d,-10);c.quadraticCurveTo(23*d,15,0,0);c.fillStyle='#489640';c.fill()
-    line(0,0,32*d,-10,2,'#addd62')
-   })
-   for(let [x,y,z,angle,side] of clusters)leafMass(x,y,z,angle+(reduced?0:.023*sin(t*3+side)),side)
-   leafMass(-59*a,-h*.81,1.1*a,-.08)
-   leafMass(65*a,-h*.83,.99*a,.12,-1)
-   leafMass(2,-h+3,1.26*clamp((p-.09)*2)+beat*.055,.025)
-   if(f)for(let j=0;j<48;j++){
-    const theta=j*2.4,r=Math.sqrt(j/48),X=237*r*cos(theta),Y=-h*.83-19+112*r*sin(theta)+Math.abs(X)*.155
-    const sz=clamp(2*f-j%7/7)*(22+13*(.5+.5*sin(j*1.7)))
-    if(sz>.01)sprite('flower',X,Y,sz,sz,j*.3+.1*sin(t))
-   }
-  })
- })
 }
 function nourish(g,x,y,k,scale,alpha){
  c.save();c.globalAlpha=alpha
@@ -632,56 +682,4 @@ function nourish(g,x,y,k,scale,alpha){
  }
  c.restore()
 }
-levels.push({
- title:'意思の大木',short:'意思の大木',pads:['紅色','綠色','藍色'],goal:'令大樹開花！',hint:'12 秒內連按紅、綠、藍三鍵（A、S、D）。每集齊三色一次便額外生長，集齊 6 組並長至 60 m 即可過關。',
- init(g){g.dur=12;g.count=[0,0,0];g.times=[-5,-5,-5];g.growth=g.sets=g.size=0},
- tap(g,k){
-  g.times[k]=g.anim;g.count[k]++
-  const sets=Math.min(...g.count),bonus=sets>g.sets
-  g.sets=sets;g.growth=g.hits+1+g.sets*3
-  award(g,0,300,452,['sun','seed','water'][k])
-  g.points=Math.min(1000,g.growth*8+sets*8)
-  if(bonus){g.pulse=g.anim;SFX.play(sets%3===0?'levelup':'good')}
-  if(bonus&&sets%3===0)feedback(g,'× '+sets+' SET！',300,105,gold)
- },
- tick(g,dt){
-  g.size+=(clamp(g.growth/83)-g.size)*clamp(12*(dt||.016))
-  g.status=g.growth+' m  ・  '+g.sets+' 組'+(g.sets>=6?' ✓':'')
-  if(g.t>=g.dur){
-   const ok=g.growth>=60&&g.sets>=6
-   if(ok){SFX.play('transform');burst(80,78,18,'flower');burst(520,78,18,'flower');g.size=Math.max(.93,g.size)}
-   end(g,ok,g.growth+' m ・ '+g.sets+' 組三色',3.3)
-  }
- },
- draw(g){
-  const t=g.anim;scene('bg-meadow')
-  const finale=g.ok&&g.done&&g.after>.68
-  if(!reduced&&g.anim-g.times[0]<.28)box(0,0,600,600,0,'#ffef772f')
-  drawTree(g)
-  for(const [key,s,k] of [['H',-1,2],['R',1,1]]){
-   const age=t-g.times[k],pour=age<.42
-   const pose=finale?2:Number(!g.done&&(pour||g.preview&&sin(t*3+s)>-.2))
-   const x=300+s*(finale?175:180),y=finale?264:277,scale=finale?.72:.68
-   actor('bloom'+key+pose,x,y,scale)
-   if(pose===1)nourish(g,x,y,k,scale,g.preview?1:clamp((.42-age)*10))
-  }
-  if(!g.done){
-   tag((g.preview?57:g.growth)+' m',89,51,144,ink,gold,28,53)
-   for(let j=0;j<3;j++){
-    const beat=1+(reduced?0:.14*clamp(1-(t-g.times[j])*6))
-    at(325+102*j,51,0,()=>tag(g.count[j],0,0,84,colors[j],white,26,48),beat)
-   }
-   meter(124,549,352,g.preview?.8:g.growth/60,'#74e196')
-  }else{
-   glitter(t,32)
-   if(g.after<1.2||!g.ok)pop(g.ok?'満開！':'もう少し！',300,148,67,pink)
-   else {
-    speedLines(g.after-1.23)
-    for(let j=0;j<5;j++){
-     const v=clamp((g.after-1.2-j*.15)*6)
-     if(v>0)at(300,471-j*98+76*(1-v),0,()=>pop('意思之大木'[4-j],0,0,88,j%2?gold:pink),v)
-    }
-   }
-  }
- }
-})
+levels.push({title:'意思の大木',short:'意思の大木',pads:['橙藍連打']})

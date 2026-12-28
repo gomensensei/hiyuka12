@@ -64,8 +64,8 @@ function box(x,y,w,h,r,col,border='',width=3){
 }
 function circle(x,y,r,col,stroke='',width=3){c.beginPath();c.arc(x,y,Math.max(.01,r),0,tau);c.fillStyle=col;c.fill();if(stroke){c.strokeStyle=stroke;c.lineWidth=width;c.stroke()}}
 function line(x,y,x2,y2,w,col){c.beginPath();c.moveTo(x,y);c.lineTo(x2,y2);c.lineWidth=w;c.strokeStyle=col;c.stroke()}
-function label(s,x,y,size,color=ink,w=560,outline='',font='Zen',lw=6){
- s=L(String(s));c.textAlign='center';c.textBaseline='middle';c.font='900 '+size+'px '+font+', "Microsoft JhengHei", sans-serif'
+function label(s,x,y,size,color=ink,w=560,outline='',font='Zen',lw=6,weight=900){
+ s=L(String(s));c.textAlign='center';c.textBaseline='middle';c.font=weight+' '+size+'px '+font+', "Microsoft JhengHei", sans-serif'
  if(outline){c.strokeStyle=outline;c.lineWidth=lw;c.strokeText(s,x,y,w)}
  c.fillStyle=color;c.fillText(s,x,y,w)
 }
@@ -73,9 +73,9 @@ function tag(s,x,y,w,bg=ink,color=white,size=23,h=43){
  box(x-w/2,y-h/2,w,h,h/2,bg)
  label(s,x,y+1,size,color,w-16)
 }
-function pop(s,x,y,size=46,color=pink,w=550){
- label(s,x,y+4,size,ink,w,ink,'Pop',13)
- label(s,x,y,size,color,w,white,'Pop',9)
+function pop(s,x,y,size=46,color=pink,w=550,weight=900){
+ label(s,x,y+4,size,ink,w,ink,'Pop',13,weight)
+ label(s,x,y,size,color,w,white,'Pop',9,weight)
 }
 function sprite(key,x,y,w,h=w,a=0){
  const im=art[key];if(!im?.naturalWidth)return

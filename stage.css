@@ -17,7 +17,7 @@ body[data-page=home] #scene{background:#ffd480 url(art/curtain-stage.svg) center
 body[data-page=home] #scene:after{display:none}
 header{position:absolute;inset:0 0 auto;display:flex;justify-content:space-between;align-items:center;z-index:6;padding:max(18px,env(safe-area-inset-top)) 3vw 0;pointer-events:none}
 header button{pointer-events:auto}
-#brand{padding:0;gap:6px;background:transparent;border:0;box-shadow:none;font-weight:900;font-size:23px;letter-spacing:-1px;text-shadow:0 2px white,2px 0 white,-2px 0 white,0 -2px white}
+#brand{display:inline-flex;align-items:center;color:inherit;text-decoration:none;pointer-events:auto;padding:0;gap:6px;background:transparent;border:0;box-shadow:none;font-weight:900;font-size:23px;letter-spacing:-1px;text-shadow:0 2px white,2px 0 white,-2px 0 white,0 -2px white}
 #brand b{font:16px Pop;color:white;background:var(--berry);padding:8px 6px;border-radius:46% 54% 50% 20%;transform:rotate(-9deg);text-shadow:none;box-shadow:0 0 0 3px white,0 4px #14365022}
 .tools{display:flex;gap:.65em}.tools button{padding:0;width:2.55em;height:2.55em;box-shadow:0 3px var(--ink);border-width:2.5px}
 #sound svg{color:#eb3e62}
@@ -249,14 +249,19 @@ body.duet{--hot:#ef6b12;--sun:#278eff;--shade2:#1f508c}
 #replay.memberReplay{position:absolute;top:auto;left:2.2%;right:auto;bottom:0;width:95.6%;height:53.78%;object-fit:contain;background:#111;border:3px solid #153753;border-radius:10px;pointer-events:none}
 #replay[hidden]{display:none}
 #pads button:focus-visible{outline-color:#102d41;outline-offset:6px}
-.bloomLive #pads{gap:5%;align-items:center;padding:0 2%;touch-action:none}
-.bloomLive #pads button{flex:1 1 0;aspect-ratio:1;border-radius:50%;border-width:4px;background:radial-gradient(ellipse at 33% 17%,#ffffff6b 0%,transparent 48%),var(--pad);box-shadow:inset 0 4px 0 #ffffff80,inset 0 -7px 0 #0001,0 7px var(--shade),0 10px var(--ink)}
-.bloomLive #pads button:active,.bloomLive #pads button.down{transform:translateY(6px);box-shadow:inset 0 6px #fff6,0 4px var(--ink)}
-.bloomLive #pads button:before{content:"";position:absolute;left:17%;top:12%;width:39%;height:14%;background:#ffffff89;border-radius:50%;transform:rotate(-31deg)}
+.bloomLive #pads{--size:clamp(112px,22svh,188px);align-items:center;touch-action:none}
+.bloomLive #pads button:only-child{
+ flex:0 0 var(--size);height:var(--size);min-height:0;border-radius:50%;border:4px solid var(--ink);
+ background:radial-gradient(ellipse at 32% 14%,#ffffffe0 0%,#ffffff26 23%,transparent 53%),
+ linear-gradient(116deg,#ffad24 2%,#ff7421 49.55%,#288fff 50.45%,#1567de 95%);
+ box-shadow:inset 0 5px 0 #ffffff65,inset 0 -8px 0 #00285827,0 7px #284d7c,0 11px var(--ink)
+}
+.bloomLive #pads button:only-child:is(:active,.down){transform:translateY(6px);box-shadow:inset 0 5px 0 #fff6,inset 0 -5px 0 #00285827,0 2px #284d7c,0 5px var(--ink)}
+.bloomLive #pads button:only-child:before{content:"";position:absolute;left:15%;top:12%;width:33%;height:13%;border-radius:50%;background:#ffffff95;transform:rotate(-33deg)}
 .duet:not(.bloomLive) #pads button:first-child:not(:only-child){--pad:#f37314;--shade:#bd4500}
-.bloomLive #pads button:first-child{--pad:#f0393e;--shade:#b8222c}
+
 .duet .primary{background:linear-gradient(160deg,#ff9117,#ef6417 68%)}
-.duet #pads button:only-child{background:linear-gradient(135deg,#ff8113,#ef561a 65%,#db470d);--shade:#b04417}
+.duet:not(.bloomLive) #pads button:only-child{background:linear-gradient(135deg,#ff8113,#ef561a 65%,#db470d);--shade:#b04417}
 #levels{grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
 #levels button{gap:3px}
 #levels small{color:#19649f}
@@ -273,7 +278,7 @@ body.duet{--hot:#ef6b12;--sun:#278eff;--shade2:#1f508c}
  #levels{grid-template-columns:repeat(3,minmax(0,1fr))}
  #levels img{aspect-ratio:1.5}
  #cabinet{box-shadow:0 0 0 4px white,0 5px 0 3px var(--hot),0 8px 0 3px var(--sun)}
- .bloomLive #pads{max-width:302px;margin-inline:auto}
+ .bloomLive #pads{--size:clamp(92px,calc(32svh - 142px),136px)}
  .bloomLive #cabinet{width:min(100%,calc(100svh - 360px),550px)}
  .finalLive .breakdown{line-height:1.42}
  .tools{gap:8px}
@@ -291,10 +296,10 @@ body.duet{--hot:#ef6b12;--sun:#278eff;--shade2:#1f508c}
 @media(max-height:810px) and (orientation:portrait){
  .finalLive #cabinet{width:min(95%,calc(100svh - 465px))}
  .finalLive #panel{gap:6px}
- .bloomLive #pads{max-width:249px}
+ .bloomLive #pads{--size:clamp(86px,calc(30svh - 128px),118px)}
 }
 @media(max-height:685px) and (orientation:portrait){
- .bloomLive #pads{max-width:221px}.bloomLive #pads button{min-height:0}
+ .bloomLive #pads{--size:clamp(80px,14svh,96px)}
  .finalLive .breakdown{font-size:11px;line-height:1.3}
  .finalLive #play button{min-height:42px}
  .finalLive #game{gap:12px}
@@ -304,7 +309,7 @@ body.duet{--hot:#ef6b12;--sun:#278eff;--shade2:#1f508c}
  #game #pads.quiz{gap:9px}
 }
 @media(orientation:landscape) and (max-height:580px){
- .bloomLive #pads{max-width:222px;margin:auto}
+ .bloomLive #pads{--size:clamp(80px,31svh,136px);margin:auto}
  .bloomLive #pads button{min-height:0}
  .bloomLive #cabinet{min-width:0;width:min(45vw,calc(100svh - 112px))}
  #pads.quiz button{font-size:13px;min-height:30px;padding:4px 8px}
@@ -312,4 +317,26 @@ body.duet{--hot:#ef6b12;--sun:#278eff;--shade2:#1f508c}
  #game #panel{gap:10px}
  #game.finalLive #panel,.finalLive #game #panel{gap:3px}
  #levels{grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+
+/* Match the Tool48 links on the Crab Snap home screen, outside the live controls. */
+footer{position:relative;background:#fff8e2;font-size:12px;color:#456477;padding:12px 15px max(15px,env(safe-area-inset-bottom));text-align:center;line-height:1.8}
+footer a{margin:0 5px;color:#1a5465;text-decoration:underline;text-underline-offset:3px;white-space:nowrap}
+body[data-page=game] footer{display:none}
+body[data-page=home]{display:flex;min-height:100svh;flex-direction:column}
+body[data-page=home] #home{height:auto;flex:1 0 auto}
+body[data-page=home] .deck{padding-bottom:6px}
+@media(max-width:800px),(max-height:580px){footer{font-size:11px;line-height:1.55;padding:9px 8px max(10px,env(safe-area-inset-bottom))}footer a{margin:0 3px}}
+#pads.quiz button span{min-width:0;white-space:normal;text-wrap:balance;overflow-wrap:anywhere}
+#pads.quiz button{height:auto}
+
+footer div{text-wrap:balance}
+#pads.quiz button span:has(b){display:flex;flex-direction:column;align-items:flex-start}
+#pads.quiz button span b{display:block;font:inherit}
+@media(orientation:portrait) and (max-height:625px){
+ body[data-page=home] #home{min-height:474px}
+ .quizLive #game{padding-top:54px;gap:10px}
+ #game:has(#play:not([hidden])) #cabinet{min-width:min(100%,220px)}
+ #game:has(#play:not([hidden])) .marquee{font-size:11px}
+ #game:has(#play:not([hidden])) #hint{line-height:1.32}
 }

@@ -376,6 +376,11 @@
         tone(0, 324*jitter, choosePitch(), .099, .135, 'triangle')
         function choosePitch(){ return 235+Math.random()*275 }
         break
+      case 'recoil':
+        tone(0,630,168,.11,.29,'triangle')
+        tone(.10,168,492,.14,.26,'triangle')
+        tone(.22,492,303,.105,.15,'triangle')
+        break
       case 'slap':
         rush(0, 620, 3200, .085, .48)
         rush(.039, 2840, 570, .25, .62, .0009)

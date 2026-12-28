@@ -28,7 +28,35 @@
   }
 
   // Each row holds the source, Japanese and English, in that order.
-  const labels = new Map(`返回首頁|タイトルへ|Home
+  const labels = new Map(`遊戲|ゲーム|Games
+工具一覽|ツール一覧|Tools
+私隱及須知|プライバシー|Privacy & notes
+聯絡我們|お問い合わせ|Contact
+此非官方遊戲由粉絲 ゴメン先生(gomensensei) 製作，與 AKB48、DH 及主辦單位並無關聯。|ファンのゴメン先生(gomensensei)が制作した非公式ゲームです。AKB48・DH・主催者とは関係ありません。|An unofficial fan game by ゴメン先生(gomensensei). Independent of AKB48, DH and event organisers.
+三輪挑戰 10 → 20 → 30 層|3ラウンドで10 → 20 → 30段|3 rounds of 10, 20 and 30
+看最底層，按相同顏色。三輪各打飛 10、20、30 層。按錯整座塔就會倒下，重試時由本輪開始。|一番下の色を押して、10段、20段、30段と進もう。間違えたら塔が倒れるよ。そのラウンドから再挑戦！|Match the bottom colour to clear 10, 20, then 30 blocks. One wrong tap topples the stack. Retry from that round.
+三輪完成！共 60 層|3ラウンド、計60段クリア！|All 60 blocks cleared!
+按住畫圓，在金色範圍放手。用不同速度滑過四次，再依次選出「Speak nice speak」。|長押しで円を描き、金色で離そう。速さの違う「スイー」を4回決めたら、順に「Speak nice speak」を選ぼう。|Hold to draw. Release on gold at four different speeds, then pick “Speak nice speak” in order.
+按住畫圓，留意四次不同的速度。|長押しで円を描こう。4回とも速さが違うよ。|Hold to draw. The speed changes every slide.
+兩圈重合時按一下。第 40 跳起黃區會伸縮，第 50 跳起改為左右移動，第 60 跳起兩種變化同時出現。|輪が重なったら押そう。40回目から黄帯の幅が変わり、50回目からは左右に移動。60回目からは両方！|Tap when the rings meet. The gold zone changes width from jump 40, shifts sideways from 50 and does both from 60.
+吃完 80 口沙律|サラダを80口で完食！|Finish 80 bites of salad
+記住四輪鏡頭次序|4ラウンドのカメラ順を覚えよう|Copy four sequences
+記住導播提示，斷訊後依序切換。四輪分別有 3、4、5、6 個鏡頭，提示愈來愈快。按錯會扣分。|指示を覚えて、中断したら順番通りに押そう。3、4、5、6カットと増えてどんどん加速。間違えると減点！|Watch and repeat after the cut. The four rounds have 3, 4, 5 and 6 cues, each round faster. Mistakes cost points.
+看暱稱，選出陽香寫的下一句。選項保留影片的日文原句，每題 8 秒，答對過半即可過關。|あだ名に続く陽香の替え歌を、動画の字幕から選ぼう。1問8秒、半分を超えればクリア！|Match each nickname to Hiyuka’s original Japanese line from the video. You have 8 seconds each. Get more than half right.
+選出接在暱稱後的日文原句。|あだ名の続きはどれ？|Pick the original Japanese line.
+每次揭幕快慢不同。跟着兩下提示音，在第三拍心形到達白線時蓋印。五次中蓋中三次過關。|幕が上がる速さは毎回変わるよ。合図を2回聞いて、3拍目にハートが白線に重なったら押そう。5回中3回で成功！|The tempo changes each time. Listen for two cues, then stamp on beat three as the heart hits the white line. Hit 3 of 5.
+跟着兩下提示音，心形到白線時蓋印。|合図を2回聞いて、白線でスタンプ！|Hear two cues. Stamp on the white line.
+配合白圈交替踏步。每局都有不同的休拍、切分和連拍。跑完整段 16 拍，踏中最少 12 拍才可衝線。|白い輪で交互に踏もう。休みや裏拍、連打のパターンは毎回変化。16拍の最後まで走って12拍以上でゴール！|Alternate feet at the white ring. Rests, offbeats and fast pairs change every run. Finish all 16 beats with at least 12 hits.
+羚海說話忽快忽慢，指針有時還會彈回。等指針進入黃區才吐槽。五次中命中三次過關。對白為遊戲原創。|羚海の話す速さは毎回違うよ。針が戻るフェイントに注意！黄色に入ったらツッコミ。5回中3回で成功。セリフはゲーム用の創作です。|Remi changes pace and the needle sometimes springs back. Wait for yellow to fire off a retort. Hit 3 of 5. Dialogue written for this game.
+提防假動作，進入黃區才出手。|フェイントに注意！黄色でツッコミ。|Watch for feints. Tap in yellow.
+讓大樹長到太陽！|大木を太陽まで伸ばそう！|Grow all the way to the Sun!
+60 秒內連按橙藍大按鈕 150 下。也可按空白鍵或遊戲畫面。每按一下，陽香和羚海便會一起澆水施肥！|60秒でオレンジと青のボタンを150回連打！スペースキーや画面のタップでもOK。陽香と羚海が一緒に水と肥料をあげるよ！|Tap the orange-and-blue button 150 times in 60 seconds. You can also press Space or tap the scene. Both girls tend the tree with every tap!
+連按橙藍按鈕或空白鍵 150 下！|2色のボタンかスペースを150回連打！|Tap the button or press Space 150 times!
+橙藍連打|オレンジと青のボタンを連打|Tap the orange-and-blue button
+繼續加分！|もっと連打！|Keep tapping!
+滿分！|満点！|Max score!
+新增三輪積木、四次滑圓和變化跳繩。劇場鏡頭逐輪加速，成員題改用日文原句。最後一分鐘，連按橙藍按鈕，跟着大樹飛向太陽！進度只儲存在此瀏覽器。|積み木は3ラウンド、スイーは4回。大縄の判定と劇場のテンポも変化！あるあるは原文で出題。最後の60秒は2色のボタンを連打して太陽へ！進行状況はこのブラウザのみに保存されます。|Three tower rounds, four slides, moving jump targets and a faster theatre tour. Match the original Japanese lines and tap one orange-and-blue button to fly to the Sun! Progress stays in this browser.
+返回首頁|タイトルへ|Home
 回首頁|タイトルへ|Home
 首頁|ホーム|Home
 音效|サウンド|Sound
@@ -80,7 +108,7 @@
 福井自介|自己紹介|Intro
 武道館 MC 原帖|武道館MCの投稿|Budokan post
 あるある 影片|あるある動画|Member video
-臉部蓋印 09:32|顔スタンプ 09:32|Face stamp 09:32
+臉部蓋印 09:43|顔スタンプ 09:43|Face stamp 09:43
 第 12 集吐槽 07:47|第12回のツッコミ 07:47|Episode 12 retort 07:47
 自訂語音及答題片段|音声・回答映像の追加|Custom clips
 正在檢查檔案…|ファイルを確認中…|Checking files…
@@ -107,17 +135,13 @@
 福井三寶|福井の3つの宝|Fukui Trio
 かに|かに|Crab
 恐竜|恐竜|Dino
-連續打飛 10 層|10段連続で飛ばそう|Hit 10 in a row
-看最底一層，按相同顏色的按鈕。按錯一次，整座塔就會倒下！|一番下の段と同じ色を押そう。1回でも間違えると全部倒れるよ！|Match the bottom block. One wrong colour topples the tower!
 只看最底層，一次按一個顏色。|一番下の色を1つずつ押そう。|Match the bottom block.
 倒下了！|崩れた！|Crash!
 看清最底層再出手|一番下の色を見よう|Check the bottom block
-十連擊！|10連続成功！|10 in a row!
 從這裏開始|ここから|Start here
 一般常識テスト|一般常識テスト|Class quiz
 常識測驗|常識テスト|Class quiz
 重現陽香的兩個答案|陽香の珍回答を2つ再現|Copy both answers
-按住按鈕畫圓，指針到達金色範圍時放手。然後依次選出「Speak nice speak」。|長押しで円を描き、金色のところで離そう。その後は「Speak nice speak」の順に選んでね。|Hold to draw a circle. Release on gold, then pick “Speak nice speak” in order.
 畫圓 → 放手|円を描いて離す|Hold → release
 畫出一個圓|円を描こう|Draw a circle
 再看一次！|もう一度見て！|Look again!
@@ -141,7 +165,6 @@ SNS は何の略？|SNS は何の略？|What’s SNS short for?
 跳大繩|大縄跳び|Jump rope
 11 人一起跳 80 下|11人で80回跳ぼう|80 team jumps
 11 人一起跳 8 下|11人で8回跳ぼう|8 team jumps
-橙圈縮至與白圈重合時按一下。繩子會逐漸加快，太早、太遲或漏跳都要重來。|オレンジの輪が白い輪に重なったら押そう。徐々に加速。1回でもずれたらやり直し！|Tap when orange meets white. The rope speeds up. One miss resets the count!
 跳！|跳ぶ！|Jump!
 主持登場！|司会登場！|MCs arrive!
 兩位主持出現了！|司会の2人だ！|The MCs are here!
@@ -186,7 +209,6 @@ SNS は何の略？|SNS は何の略？|What’s SNS short for?
 芦原温泉|芦原温泉|Awara Onsen
 サラダ坂川|サラダ坂川|Salad Feast
 大口吃！|食べる！|Bite!
-吃完 32 口沙律|サラダを32口で完食！|Finish 32 bites of salad
 連按「大口吃」或空白鍵，吃掉整座沙律山。雞胸、番茄、生菜，愈快吃完分數愈高！|ボタンかスペースを連打！チキン、トマト、レタスをパクパク食べよう。速いほど高得点！|Tap Bite or Space as fast as you can. Race through chicken, tomatoes and lettuce. Finish faster for more points!
 連按按鈕，愈快吃完分數愈高！|ボタンを連打！速いほど高得点！|Tap fast for more points!
 完食！|完食！|All gone!
@@ -196,8 +218,6 @@ SNS は何の略？|SNS は何の略？|What’s SNS short for?
 座椅試蛋|卵の実験|Egg test
 新劇場介紹|新劇場リポート|Theatre tour
 新劇場直播|劇場中継|Theatre
-記住兩組鏡頭次序|カメラ順を2回覚えよう|Copy both sequences
-先記住導播的 3 個提示。斷訊後按原次序切換鏡頭。第二輪有 4 個提示，按錯會扣分。|指示を3つ覚えて、映像が切れたら同じ順に押そう。次は4つ。ミスは減点！|Watch three cues. Repeat them when the feed cuts out. Four cues next. Mistakes cost points.
 記住提示，等斷訊後再按。|順番を覚えて、映像が切れたら押そう。|Watch first. Tap after the cut.
 切錯鏡頭！|違うカメラ！|Wrong shot!
 直播大成功！|中継大成功！|Great broadcast!
@@ -206,10 +226,7 @@ SNS は何の略？|SNS は何の略？|What’s SNS short for?
 AKB あるある|AKB あるある|AKB あるある
 成員あるある|あるある|Member quiz
 暱稱配對大會|ニックネームで当てよう|Match the nickname
-依照陽香的武道館 MC，選出暱稱對應的笑點。每題 8 秒，答對過半即可過關。|陽香の武道館MCがヒント。ニックネームに合うネタを8秒以内に選ぼう。半分を超えればクリア！|Match the nickname to Hiyuka’s joke in 8 seconds. Get more than half right.
-選出與暱稱相符的笑點。|ニックネームに合うネタを選ぼう。|Pick the matching quip.
 武道館  •  MC|武道館  •  MC|Budokan MC
-陽香が言ったのは…？|陽香が言ったのは…？|What did Hiyuka say?
 坂川陽香的蟹鉗大挑戰|坂川陽香のカニチャレンジ|Crab pose
 蟹鉗大挑戰|カニチャレンジ|Crab pose
 快門|シャッター|Snap!
@@ -223,15 +240,12 @@ AKB あるある|AKB あるある|AKB あるある
 だ〜いちゅき|だ〜いちゅき|Face stamp
 蓋印！|スタンプ！|Stamp!
 蓋中 3 個心形印章|ハートを3回押そう|Stamp 3 hearts
-聽兩下提示音，等紅色心形落在白線上時按一次。五次機會，愈接近中心愈高分。|合図が2回鳴ったら、ハートが白線に重なる瞬間に押そう。5回中3回で成功。中心ほど高得点！|Listen for two cues. Tap as the heart meets the line. Aim for the centre. Get 3 of 5.
-心形到達右邊白線時按一下。|右の白線にハートが来たら押そう。|Tap as the heart hits the line.
 今！|今！|Now!
 れみひゅー 二人三足|れみひゅー 二人三脚|Three-legged race
 二人三足|二人三脚|Team race
 外腳|外側|Outer
 綁腳|内側|Tied
 合拍跑出 12 步|リズムに乗って12歩|Hit 12 beats
-橙、藍標記移到左方白圈時，按相同顏色。留意中途的休拍與加速。16 拍中踏中 12 拍即可抵達終點。|左の白い輪に重なったら同じ色を押そう。休みと加速に注意。16拍中12拍でゴール！|Match the colour in the left ring. Watch for rests and faster beats. Hit 12 of 16.
 看白圈，跟着橙藍標記按鍵。|白い輪でオレンジと青を押し分けよう。|Match the colour in the white ring.
 另一隻腳！|逆の足！|Other foot!
 一起衝線！|一緒にゴール！|Across the line!
@@ -252,8 +266,6 @@ AKB48れみひゅーレディオ!!|れみひゅーレディオ!!|RemiHyu Radio
 電台吐槽|ラジオ|Radio
 吐槽！|ツッコミ！|Retort!
 把握 3 次吐槽時機|ツッコミを3回決めよう|Land 3 comebacks
-等羚海說完笑話，指針進入黃色範圍才出手。五次機會，每次只能按一下。對白為遊戲原創。|羚海のボケの後、針が黄色に入ったらツッコもう。5回、各1回だけ！セリフはゲーム用の創作です。|Let Remi finish. Tap once in yellow. Get 3 of 5. Dialogue written for this game.
-指針到達黃色區域時按一下。|針が黄色に入ったら押そう。|Tap when the needle hits yellow.
 還未說完！|まだ話してるよ！|Still talking!
 意思の大木|意思の大木|The Big Tree
 陽光|日差し|Sun
@@ -268,9 +280,6 @@ AKB48れみひゅーレディオ!!|れみひゅーレディオ!!|RemiHyu Radio
 紅|赤|Red
 綠|緑|Green
 藍|青|Blue
-令大樹開花！|大木に花を咲かそう！|Make it bloom!
-12 秒內連按紅、綠、藍三鍵（A、S、D）。每集齊三色一次便額外生長，集齊 6 組並長至 60 m 即可過關。|赤・緑・青（A・S・D）を12秒間連打。3色そろえるとさらに成長！6組以上で60mを目指そう。|Tap red, green and blue (A, S, D) for 12 seconds. Each set adds height. Get 6 sets and reach 60 m.
-集齊三色 6 組，並長至 60 m。|3色を6組そろえて60mへ。|Get 6 sets of 3 and reach 60 m.
 満開！|満開！|In bloom!
 もう少し！|もう少し！|So close!
 坂柳陽香の部屋|坂柳陽香の部屋|Hiyuka’s Room
@@ -288,11 +297,9 @@ AKB48れみひゅーレディオ!!|れみひゅーレディオ!!|RemiHyu Radio
 陽香穿深藍，羚海穿亮藍。這次讓水上競技的造型走進運動會，兩人一起衝線。|紺の陽香と水色の羚海。水上アスレチックのジャージで今度は運動会。2人でゴール！|Hiyuka in navy, Remi in bright blue. They’ve taken their water course outfits to the track for sports day!
 兩人的冠名節目《AKB48れみひゅーレディオ!!》。在這間錄音室，接話的時機由你決定。|2人の冠番組『AKB48れみひゅーレディオ!!』。今夜のツッコミのタイミングはあなた次第！|It’s their own show, AKB48 RemiHyu Radio!! Tonight you decide when Hiyuka gets a word in.
 2025.08.13　《意思の大木》發行。陽香與羚海同站雙中心，一起為七年的回憶開花。|2025.08.13　『意思の大木』発売。ダブルセンターの陽香と羚海が7年分の思い出を咲かせます。|2025.08.13　Hiyuka and Remi shared center stage on “Ishi no Taiboku”. Let seven years of memories bloom!
-按住畫圓，在金色區域放手。|長押しで円を描き、金色で離そう。|Hold to draw. Release in the gold zone.
 十二番勝負！|十二番勝負！|12 Challenges!
 依次挑戰十二關，失手可以重試。每關最高 1,000 分，總分上限 12,000 分。自由選關只更新單關紀錄。|全12ステージ。失敗しても再挑戦できます。各1,000点、合計12,000点満点。フリープレイで更新されるのは各ステージの記録だけです。|Play all 12 stages in order. Retry as often as you like. Score up to 1,000 per stage, 12,000 in total. Free play only updates individual records.
-「あるある」取自陽香錄音前的熱身。答對後會顯示成員插圖，並播放該句原聲。第十一關使用陽香在《全力エンタメ学園》第 12 集的吐槽原聲。臉部蓋印以字幕及音效演出。|「あるある」は陽香の収録前のウォーミングアップから。正解するとイラストとそのメンバーの音声が流れます。第11戦のツッコミは『全力エンタメ学園』第12回の陽香の声です。顔スタンプは字幕と効果音で演出します。|“Aru aru” comes from Hiyuka’s warm-up. Correct answers reveal an illustration and play the matching audio. Stage 11 features Hiyuka’s retort from episode 12 of Zenryoku Entame Gakuen. The face stamp uses captions and sound effects.
-加入常識測驗、十一人跳大繩、三語題庫及原聲重播。遊戲進度只儲存在此瀏覽器。本作為非官方應援遊戲。|常識テスト、11人の大縄跳び、3言語のクイズ、正解時の音声を追加。進行状況はこのブラウザだけに保存されます。非公式のファンゲームです。|Added the school quiz, group jump rope, quiz clues in three languages and audio replays. Progress stays in this browser. This is an unofficial fan game.
+「あるある」取自陽香錄音前的熱身。答對後會顯示成員插圖，並播放該句原聲。第十一關使用陽香在《全力エンタメ学園》第 12 集的吐槽原聲。第九關蓋印使用第 32 集的「だ〜いちゅき」原聲。|「あるある」は陽香の収録前のウォーミングアップから。正解するとイラストとそのメンバーの音声が流れます。第11戦のツッコミは『全力エンタメ学園』第12回の陽香の声です。第9戦の「だ〜いちゅき」は第32回の陽香の声です。|“Aru aru” comes from Hiyuka’s warm-up. Correct answers reveal an illustration and play the matching audio. Stage 11 features Hiyuka’s retort from episode 12 of Zenryoku Entame Gakuen. The face stamp plays Hiyuka’s line from episode 32.
 自訂語音及答題片段（選用）|音声・映像の追加（任意）|Custom clips (optional)
 坂柳陽香|坂柳陽香|Hiyuka Sakayanagi`.split(/\r?\n/).map(line => {
     const row = line.split('|')
@@ -300,6 +307,8 @@ AKB48れみひゅーレディオ!!|れみひゅーレディオ!!|RemiHyu Radio
   }))
 
   const templates = [
+    [/^還差 (\d+) 下$/, 'あと $1 回', '$1 to go'],
+    [/^連打 (\d+) 下$/, '$1 回連打', '$1 taps'],
     [/^繼續第 (\d+) 關 ›$/, '第$1戦から ›', 'Resume $1 ›'],
     [/^最高總分 (.+) pt$/, '最高得点 $1 pt', 'Best $1 pt'],
     [/^第 (\d+) 關$/, '第$1戦', 'Stage $1'],
@@ -314,7 +323,7 @@ AKB48れみひゅーレディオ!!|れみひゅーレディオ!!|RemiHyu Radio
     [/^已匯入 (\d+) 個檔案。未能匯入「(.+)」，請檢查格式及可用空間。$/, '$1件追加しました。「$2」は追加できません。形式と空き容量を確認してください。', 'Imported $1. Couldn’t import “$2”. Check format and free space.'],
     [/^已匯入 (\d+) 個檔案。$/, '$1件追加しました。', 'Imported $1.'],
     [/^移除 (.+)$/, '$1 を削除', 'Remove $1'],
-    [/^(\d+ \/ 10) 層$/, '$1 段', '$1 blocks'],
+    [/^(\d+ \/ \d+) 層$/, '$1 段', '$1 blocks'],
     [/^第 (\d+) 次失敗$/, '$1回目の失敗', 'Miss $1'],
     [/^挑戰\s+(\d+) 回$/, '挑戦 $1回', 'Goal $1'],
     [/^救濟\s+(\d+) 回$/, '救済 $1回', 'Easy $1'],
@@ -364,7 +373,7 @@ AKB48れみひゅーレディオ!!|れみひゅーレディオ!!|RemiHyu Radio
 
   // Localize only text and accessibility labels. Keep event handlers and keyboard hints.
   const attributes = ['aria-label', 'title', 'placeholder']
-  const skip = 'script,style,svg,kbd,textarea,h1[lang=ja],#language'
+  const skip = 'script,style,svg,kbd,textarea,h1[lang=ja],#pads.quiz span,#stampTake,#language'
   function localize(node = document.body) {
     if (!node || current === 'zh-HK') return
     if (node.nodeType === 3) {

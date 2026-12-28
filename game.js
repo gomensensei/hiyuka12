@@ -24,7 +24,7 @@ const save=()=>{try{localStorage.setItem(storageKey,JSON.stringify(saved))}catch
 const sheet=$('#sheet'),article=$('article'),button=$('#go'),alt=$('#alt'),pads=$('#pads'),progress=$('#timer i')
 const txt=(sel,text)=>{text=L(String(text));const e=$(sel);if(e.textContent!==text)e.textContent=text}
 function buttonText(el,k,s){el.innerHTML=icon(k)+L(s)}
-function clip(id){return Clips.play(id,$('#replay'),muted,id==='air'?'audio/air.mp3':'')}
+function clip(id){return Clips.play(id,$('#replay'),muted,['air','stamp'].includes(id)?'audio/'+id+'.mp3':'')}
 function stop(){SFX.stopVoice();Clips.stop();sparks=[];trauma=0}
 function unmute(){
  SFX.mute(muted);Clips.mute(muted)
@@ -161,10 +161,11 @@ function begin(){
  $('#play').hidden=true;$('#pause').hidden=false;pads.hidden=false
  document.body.classList.toggle('quizLive',g.id===6)
  const live=[
- '只看最底層，一次按一個顏色。','按住畫圓，在金色區域放手。','橙圈與白圈重合時按一下。','按住加速或煞車，讓黃星停在綠區。','連按按鈕，愈快吃完分數愈高！','記住提示，等斷訊後再按。','選出與暱稱相符的笑點。','手指打開，按一次快門。','心形到達右邊白線時按一下。','看白圈，跟着橙藍標記按鍵。','指針到達黃色區域時按一下。','集齊三色 6 組，並長至 60 m。'
+ '只看最底層，一次按一個顏色。','按住畫圓，留意四次不同的速度。','橙圈與白圈重合時按一下。','按住加速或煞車，讓黃星停在綠區。','連按按鈕，愈快吃完分數愈高！','記住提示，等斷訊後再按。','選出接在暱稱後的日文原句。','手指打開，按一次快門。','跟着兩下提示音，心形到白線時蓋印。','看白圈，跟着橙藍標記按鍵。','提防假動作，進入黃區才出手。','連按橙藍按鈕或空白鍵 150 下！'
  ]
  info('挑戰中',g.l.goal,live[g.id]);updatePads();frameAt=performance.now()
  SFX.stopVoice();SFX.play('focus');tune()
+ if(g.id===0&&g.round)g.l.resumeRound(g)
  if(g.phase==='bow')SFX.play('bow')
  draw(0)
 }
@@ -175,6 +176,12 @@ function end(r,ok,summary,wait=1.04){
  r.status=ok?'過關！':'再試一次'
  $('#pause').hidden=true
  if(ok){punch(300,220,true);SFX.play('bonus');if(![1,2].includes(r.id))SFX.play([5,8,9,10,11].includes(r.id)?'crowd':'clap')}else SFX.play('miss')
+}
+function retryStage(){
+ const checkpoint=g.id===0&&!g.ok?g.checkpoint:null
+ brief(g.id)
+ if(checkpoint)Object.assign(g,checkpoint,{checkpoint})
+ begin()
 }
 function judge(){
  mode='judge';tune();document.body.classList.remove('quizLive','bloomLive')
@@ -191,7 +198,7 @@ function judge(){
  info(ok?'過關！':'再接再厲',summary,ok?'本關 '+points+' pt'+(practice?'  ・  最佳 '+saved.scores[id]+' pt':'  ・  累計 '+total()+' pt'):g.l.hint)
  $('#moment').hidden=!ok
  if(ok)txt('#moment',memories[id])
- if(!ok||practice)options('retry','再玩一次',()=>{brief(id);begin()},practice?'map':'home',practice?'自由選關':'回首頁',practice?showMap:home)
+ if(!ok||practice)options('retry','再玩一次',retryStage,practice?'map':'home',practice?'自由選關':'回首頁',practice?showMap:home)
  else options('next',id===11?'查看總成績':'下一關',()=>id===11?finale():brief(id+1),'home','回首頁',home)
  if(ok&&!practice&&id===11)alt.hidden=true
  else alt.hidden=false
@@ -225,8 +232,24 @@ function updatePads(){
  labels.forEach((text,k)=>{
   const b=document.createElement('button')
   b.setAttribute('aria-label',L(text)+' '+(labels.length===1?'Space':(labels.length===2?'AD':'ASD')[k]))
-  if(r.id!==11)b.innerHTML='<kbd>'+(labels.length===1?'SPACE':(labels.length===2?'AD':'ASD')[k])+'</kbd><span>'+L(text)+'</span>'
+  if(r.id!==11){
+   const hotkey=document.createElement('kbd'),label=document.createElement('span')
+   hotkey.textContent=labels.length===1?'SPACE':(labels.length===2?'AD':'ASD')[k]
+   label.textContent=L(text)
+   b.append(hotkey,label)
+  }
   if(labels.length===2&&k)b.style.cssText='--pad:#2680ef;--shade:#1a51b1'
+  if(r.id===6){
+   const phrase=b.querySelector('span')
+   phrase.lang='ja'
+   if(text.includes('　')){
+    const [a,z]=text.split('　')
+    const start=document.createElement('b'),ending=document.createElement('b')
+    start.textContent=a+'\u3000'
+    ending.textContent=z
+    phrase.replaceChildren(start,ending)
+   }
+  }
   b.onpointerdown=e=>{if(e.button!==0)return;e.preventDefault();b.setPointerCapture(e.pointerId);press(k)}
   b.onpointerup=b.onlostpointercapture=b.onpointercancel=()=>lift(k)
   b.onclick=e=>{if(!e.detail&&e.pointerType===undefined&&!r.l.hold){press(k);lift(k)}}
@@ -255,11 +278,11 @@ function openHelp(isPause=false){
  setPaused(true);article.innerHTML=isPause?'<h2>遊戲暫停</h2><p>'+g.l.hint+'</p>':'<h2>十二番勝負！</h2><p>依次挑戰十二關，失手可以重試。每關最高 1,000 分，總分上限 12,000 分。自由選關只更新單關紀錄。</p><p>按畫面按鈕或鍵盤 A、S、D 操作。兩鍵關卡用 A、D，單鍵關卡可按空白鍵或遊戲畫面。按 Esc 暫停。</p>'
  article.innerHTML+='<label><input type="checkbox" id="less" '+(reduced?'checked':'')+'> 減少畫面震動及粒子</label>'
  if(!isPause){
-  article.innerHTML+='<details><summary>陽香原聲與節目片段</summary><p>「あるある」取自陽香錄音前的熱身。答對後會顯示成員插圖，並播放該句原聲。第十一關使用陽香在《全力エンタメ学園》第 12 集的吐槽原聲。臉部蓋印以字幕及音效演出。</p><div class="listen"><button id="introTake">福井自介</button><button id="aruTake">あるある</button><button id="airTake">おかしいだろー！</button></div><p><a href="https://x.com/Hiyuka_1007/status/1996580419827884189" target="_blank" rel="noopener">武道館 MC 原帖</a>　<a href="https://www.youtube.com/watch?v=6t-oLHkTNUs" target="_blank" rel="noopener">あるある 影片</a><br><a href="https://www.youtube.com/watch?v=laBcoFJ4Se4&amp;t=572s" target="_blank" rel="noopener">臉部蓋印 09:32</a>　<a href="https://www.youtube.com/watch?v=aPznmLtjedw&amp;t=467s" target="_blank" rel="noopener">第 12 集吐槽 07:47</a></p></details><details><summary>遊戲日記 · 2026.12.29</summary><p>加入常識測驗、十一人跳大繩、三語題庫及原聲重播。遊戲進度只儲存在此瀏覽器。本作為非官方應援遊戲。</p></details>'
-  for(const [id,key] of [['introTake','intro'],['aruTake','aru'],['airTake','air']]){
+  article.innerHTML+='<details><summary>陽香原聲與節目片段</summary><p>「あるある」取自陽香錄音前的熱身。答對後會顯示成員插圖，並播放該句原聲。第十一關使用陽香在《全力エンタメ学園》第 12 集的吐槽原聲。第九關蓋印使用第 32 集的「だ〜いちゅき」原聲。</p><div class="listen"><button id="introTake">福井自介</button><button id="aruTake">あるある</button><button id="stampTake" lang="ja">だ〜いちゅき</button><button id="airTake">おかしいだろー！</button></div><p><a href="https://x.com/Hiyuka_1007/status/1996580419827884189" target="_blank" rel="noopener">武道館 MC 原帖</a>　<a href="https://www.youtube.com/watch?v=6t-oLHkTNUs" target="_blank" rel="noopener">あるある 影片</a><br><a href="https://www.youtube.com/watch?v=laBcoFJ4Se4&amp;t=583s" target="_blank" rel="noopener">臉部蓋印 09:43</a>　<a href="https://www.youtube.com/watch?v=aPznmLtjedw&amp;t=467s" target="_blank" rel="noopener">第 12 集吐槽 07:47</a></p></details><details><summary>遊戲日記 · 2026.12.29</summary><p>新增三輪積木、四次滑圓和變化跳繩。劇場鏡頭逐輪加速，成員題改用日文原句。最後一分鐘，連按橙藍按鈕，跟着大樹飛向太陽！進度只儲存在此瀏覽器。</p></details>'
+  for(const [id,key] of [['introTake','intro'],['aruTake','aru'],['stampTake','stamp'],['airTake','air']]){
    const b=$('#'+id)
    if(muted){b.disabled=true;b.textContent+='（靜音）'}
-   b.onclick=()=>{stop();SFX.unlock();if(key==='air')clip(key);else SFX.voice(key)}
+   b.onclick=()=>{stop();SFX.unlock();if(key==='air'||key==='stamp')clip(key);else SFX.voice(key)}
   }
   Clips.bind(article)
  }
@@ -270,7 +293,7 @@ function openHelp(isPause=false){
  sheet.showModal()
 }
 sheet.onclose=()=>{SFX.stopVoice();Clips.stop();setPaused(false)}
-$('#brand').onclick=()=>{clickFX();if(mode==='live')openHelp(true);else if(mode!=='outro')home()}
+$('#brand').addEventListener('click',()=>{if(mode==='live'&&!paused)openHelp(true)})
 $('#choose').onclick=()=>{clickFX();showMap()}
 $('#start').onclick=()=>{clickFX();newRun()}
 $('#resume').onclick=()=>{clickFX();newRun(saved.run)}
@@ -288,7 +311,7 @@ function key(e){
 }
 document.addEventListener('keydown',e=>{
  if(document.querySelector("#scoreDialog[open]"))return
- if(e.repeat||e.ctrlKey||e.metaKey||e.altKey)return
+ if(e.repeat||e.ctrlKey||e.metaKey||e.altKey||e.target.closest?.('a')&&e.code==='Enter')return
  if(e.code==='Escape'){
   e.preventDefault()
   if(sheet.open){e.preventDefault();sheet.close()}
@@ -316,7 +339,7 @@ function draw(dt){
  effects(dt)
  if(mode==='live'){
   drawScores(r)
-  if([0,4,5,11].includes(r.id)){
+  if(!r.pauseUntil&&[0,4,5,11].includes(r.id)){
    const last=Math.ceil(r.dur-r.t)
    if(last>0&&last<4&&r.alertAt!==last){r.alertAt=last;SFX.play('tick')}
   }
@@ -345,7 +368,7 @@ function frame(now){
   let r=g;r.anim+=dt
   if(mode==='live'){
     r.t+=dt
-    if(Clips.active()&&r.chosen&&r.id!==6)r.dur+=dt
+    if(Clips.active()&&r.chosen&&r.clock==null)r.dur+=dt
     r.l.tick(r,dt)
   }
   else if(mode==='outro'){r.after+=dt;if(r.after>=r.wait)judge()}
