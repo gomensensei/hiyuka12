@@ -161,7 +161,7 @@ function begin(){
  $('#play').hidden=true;$('#pause').hidden=false;pads.hidden=false
  document.body.classList.toggle('quizLive',g.id===6)
  const live=[
- '只看最底層，一次按一個顏色。','按住畫圓，留意四次不同的速度。','橙圈與白圈重合時按一下。','按住加速或煞車，讓黃星停在綠區。','連按按鈕，愈快吃完分數愈高！','記住提示，等斷訊後再按。','選出接在暱稱後的日文原句。','手指打開，按一次快門。','跟着兩下提示音，心形到白線時蓋印。','看白圈，跟着橙藍標記按鍵。','提防假動作，進入黃區才出手。','連按橙藍按鈕或空白鍵 150 下！'
+ '只看最底層，一次按一個顏色。','按住畫圓，留意四次不同的速度。','橙圈與白圈重合時按一下。','按住加速或煞車，讓黃星停在綠區。','連按按鈕，愈快吃完分數愈高！','記住提示，等斷訊後再按。','選出接在暱稱後的日文原句。','手指打開，按一次快門。','跟着兩下提示音，心形到白線時蓋印。','看白圈，跟着橙藍標記按鍵。','提防假動作，進入黃區才出手。','150 下過關，250 下見太陽！'
  ]
  info('挑戰中',g.l.goal,live[g.id]);updatePads();frameAt=performance.now()
  SFX.stopVoice();SFX.play('focus');tune()
@@ -278,7 +278,7 @@ function openHelp(isPause=false){
  setPaused(true);article.innerHTML=isPause?'<h2>遊戲暫停</h2><p>'+g.l.hint+'</p>':'<h2>十二番勝負！</h2><p>依次挑戰十二關，失手可以重試。每關最高 1,000 分，總分上限 12,000 分。自由選關只更新單關紀錄。</p><p>按畫面按鈕或鍵盤 A、S、D 操作。兩鍵關卡用 A、D，單鍵關卡可按空白鍵或遊戲畫面。按 Esc 暫停。</p>'
  article.innerHTML+='<label><input type="checkbox" id="less" '+(reduced?'checked':'')+'> 減少畫面震動及粒子</label>'
  if(!isPause){
-  article.innerHTML+='<details><summary>陽香原聲與節目片段</summary><p>「あるある」取自陽香錄音前的熱身。答對後會顯示成員插圖，並播放該句原聲。第十一關使用陽香在《全力エンタメ学園》第 12 集的吐槽原聲。第九關蓋印使用第 32 集的「だ〜いちゅき」原聲。</p><div class="listen"><button id="introTake">福井自介</button><button id="aruTake">あるある</button><button id="stampTake" lang="ja">だ〜いちゅき</button><button id="airTake">おかしいだろー！</button></div><p><a href="https://x.com/Hiyuka_1007/status/1996580419827884189" target="_blank" rel="noopener">武道館 MC 原帖</a>　<a href="https://www.youtube.com/watch?v=6t-oLHkTNUs" target="_blank" rel="noopener">あるある 影片</a><br><a href="https://www.youtube.com/watch?v=laBcoFJ4Se4&amp;t=583s" target="_blank" rel="noopener">臉部蓋印 09:43</a>　<a href="https://www.youtube.com/watch?v=aPznmLtjedw&amp;t=467s" target="_blank" rel="noopener">第 12 集吐槽 07:47</a></p></details><details><summary>遊戲日記 · 2026.12.29</summary><p>新增三輪積木、四次滑圓和變化跳繩。劇場鏡頭逐輪加速，成員題改用日文原句。最後一分鐘，連按橙藍按鈕，跟着大樹飛向太陽！進度只儲存在此瀏覽器。</p></details>'
+  article.innerHTML+='<details><summary>陽香原聲與節目片段</summary><p>「あるある」取自陽香錄音前的熱身。答對後會顯示成員插圖，並播放該句原聲。第十一關使用陽香在《全力エンタメ学園》第 12 集的吐槽原聲。第九關蓋印使用第 32 集的「だ〜いちゅき」原聲。</p><div class="listen"><button id="introTake">福井自介</button><button id="aruTake">あるある</button><button id="stampTake" lang="ja">だ〜いちゅき</button><button id="airTake">おかしいだろー！</button></div><p><a href="https://x.com/Hiyuka_1007/status/1996580419827884189" target="_blank" rel="noopener">武道館 MC 原帖</a>　<a href="https://www.youtube.com/watch?v=6t-oLHkTNUs" target="_blank" rel="noopener">あるある 影片</a><br><a href="https://www.youtube.com/watch?v=laBcoFJ4Se4&amp;t=583s" target="_blank" rel="noopener">臉部蓋印 09:43</a>　<a href="https://www.youtube.com/watch?v=aPznmLtjedw&amp;t=467s" target="_blank" rel="noopener">第 12 集吐槽 07:47</a></p></details><details><summary>遊戲日記 · 2026.12.29</summary><p>新增三輪積木、四次滑圓和變化跳繩。劇場鏡頭逐輪加速，成員題改用日文原句。每按一下，大樹才會長高。150 下過關，250 下才會見到太陽！進度只儲存在此瀏覽器。</p></details>'
   for(const [id,key] of [['introTake','intro'],['aruTake','aru'],['stampTake','stamp'],['airTake','air']]){
    const b=$('#'+id)
    if(muted){b.disabled=true;b.textContent+='（靜音）'}

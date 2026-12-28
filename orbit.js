@@ -1,7 +1,7 @@
 'use strict'
 // The view follows the leading shoot, while roots and lateral branches stay in world space.
 ;(()=>{
- const DURATION=60,GOAL=150,HEIGHT=5560
+ const DURATION=60,GOAL=150,SOLAR=250,HEIGHT=5560
  const ease=x=>{x=clamp(x);return x*x*(3-2*x)}
  const span=(x,a,b)=>ease((x-a)/(b-a))
  const pathCache=new Map()
@@ -128,7 +128,7 @@
    c.beginPath();c.arc(0,0,.79*r,3.55,4.42);c.lineWidth=6;c.strokeStyle='#fffde1';c.stroke()
   })
  }
- function backdrop(z,t,finish){
+ function backdrop(z,t,finish,solar){
   const twilight=span(z,620,1710)
   const gradient=c.createLinearGradient(0,0,0,610)
   gradient.addColorStop(0,'#5faefa');gradient.addColorStop(1,'#aceeff');box(-16,-16,632,632,0,gradient)
@@ -180,11 +180,10 @@
    if(y>-r*2&&y<600+r*2)planet(x,y,r,type,palette,angle)
   }
   if(z>2940&&z<3910)satellite(113+40*sin(.75*t),z-3070,t)
-  if(z>4640)sun(137-(HEIGHT-330-z)*.62+26*finish,t,finish)
+  if(solar)sun(137+26*finish,t,finish)
  }
  function crown(g,z,head,d,finish,t){
   const base=478+z,h=base-head
-  const pulse=reduced?0:sin(Math.PI*clamp((g.anim-(g.pulse??-1))*4))
   const sway=reduced?0:4*sin(t*2.3)
   const trunk=(y)=>300+sin((base-y)/62)*12*clamp((y-head)/120)+sway*clamp(1-(y-head)/170)
   const width=(y)=>3+clamp((y-head)/163)*d*22
@@ -222,7 +221,7 @@
    fill('M0 0Q16 -35 51 -21Q37 6 0 0Z','#63b74c','#266545',2)
    line(0,0,32,-15,2,'#b8df5e')
   },side,1)
-  const size=clamp((d-.10)*1.52)*(.86-.14*span(z,0,350)+finish*.31)+pulse*.05*d
+  const size=clamp((d-.10)*1.52)*(.86-.14*span(z,0,350)+finish*.31)
   if(size<.004)return
   at(trunk(head),head,0,()=>{
    for(let j of [-1,1])at(0,0,0,()=>{
@@ -329,59 +328,60 @@
    })
   }
  }
- function hud(g,t){
-  const taps=g.preview?65:g.hits,charged=taps>=GOAL
+ function hud(g){
+  const taps=g.preview?11:g.hits,charged=taps>=GOAL,solar=taps>=SOLAR
   const bounce=reduced?0:clamp(1-(g.anim-g.lastTap)*7)
   box(69,18,462,57,29,ink)
-  at(160,48,0,()=>label(taps+' / '+GOAL,0,0,27,charged?'#79ffcb':white,151),1+.065*bounce)
+  at(160,48,0,()=>label(taps+' / '+(charged?SOLAR:GOAL),0,0,27,solar?gold:charged?'#79ffcb':white,151),1+.065*bounce)
   box(251,38,213,17,9,'#416281')
   if(taps){
    const bar=c.createLinearGradient(251,0,464,0)
    bar.addColorStop(0,'#ff8d25');bar.addColorStop(.45,'#ffd665');bar.addColorStop(1,'#44bcff')
-   box(251,38,213*clamp(taps/GOAL),17,9,charged?'#79ffcb':bar)
+   box(251,38,213*clamp(taps/SOLAR),17,9,solar?gold:charged?'#79ffcb':bar)
   }
-  sunGlyph(495,46,18+2*bounce)
+  const mark=251+213*GOAL/SOLAR
+  line(mark,35,mark,58,4,white)
+  if(solar)sunGlyph(495,46,18+2*bounce)
+  else star(495,46,16+2*bounce,charged?'#79ffcb':white)
  }
  Object.assign(levels[levels.length-1],{
-  goal:'讓大樹長到太陽！',
-  hint:'60 秒內連按橙藍大按鈕 150 下。也可按空白鍵或遊戲畫面。每按一下，陽香和羚海便會一起澆水施肥！',
+  goal:'連打讓大樹長高！',
+  hint:'60 秒內連按橙藍按鈕、空白鍵或遊戲畫面。每按一下才會長高，停手就停。150 下過關，250 下才會看見太陽！',
   init(g){
-   g.dur=DURATION;g.lastTap=-5;g.pulse=-1
+   g.dur=DURATION;g.lastTap=-5
    g.growth=g.size=g.travel=g.threshold=0
   },
   tap(g){
+   if(g.done||g.t>=g.dur)return
    g.lastTap=g.anim
    award(g,0,300,452,g.hits%2?'seed':'water')
    g.growth=g.hits
    g.points=Math.min(1000,g.hits*4)
-   if(g.hits%3===0)g.pulse=g.anim
+   // Only a press advances the camera. Waiting and clearing never add height.
+   g.travel=HEIGHT*clamp(g.hits/SOLAR)
+   g.size=clamp(g.travel/315)
+   const next=[320,1590,2490,3980,4990][g.threshold]
+   if(g.travel>=next){SFX.play(g.threshold%2?'rare':'rise');g.threshold++}
+   g.status=g.hits<GOAL?'還差 '+(GOAL-g.hits)+' 下':g.hits<SOLAR?'已達標！':'滿分！'
    if(g.hits%25===0){
     SFX.play('levelup')
     feedback(g,g.hits+' HIT！',300,116,gold)
    }else if(g.hits%5===0)SFX.play('good')
   },
-  tick(g,dt){
-   const charged=g.hits>=GOAL
-   const time=clamp(g.t/g.dur)
-   // Keep the solar approach for the end even when the target is reached early.
-   const target=charged?1:Math.min(.921,g.hits/GOAL)
-   const distance=Math.min(target,time+.12*(1-time)*(1-Math.exp(-g.hits/135)))
-   g.travel+=(HEIGHT*distance-g.travel)*clamp(dt*10)
-   g.size=clamp(g.travel/315)
-   const next=[320,1590,2490,3980,4990][g.threshold]
-   if(g.travel>=next){SFX.play(g.threshold%2?'rare':'rise');g.threshold++}
-   g.status=!charged?'還差 '+(GOAL-g.hits)+' 下':g.points<1000?'繼續加分！':'滿分！'
-   if(g.t>=g.dur){
+  tick(g){
+   if(g.t>=g.dur&&!g.done){
+    const charged=g.hits>=GOAL
     if(charged){SFX.play('transform');burst(125,186,20,'flower');burst(475,186,20,'flower')}
     end(g,charged,'連打 '+g.hits+' 下',charged?5.5:1.75)
+    if(charged)g.status=g.hits>=SOLAR?'太陽滿開！':'星空盛放！'
    }
   },
   draw(g){
-   const t=reduced?0:g.anim,arrival=g.done&&g.ok?span(g.after,0,.56):0
-   const trip=g.preview?246:g.travel+(HEIGHT-g.travel)*arrival,d=g.preview?.77:g.size
+   const t=reduced?0:g.anim
+   const trip=g.preview?246:g.travel,d=g.preview?.77:g.size
    const z=Math.max(0,trip-330),finish=g.done&&g.ok?span(g.after,0,1.35):0
    const head=478-55-224*d+52*span(z,0,440)+78*span(z,4600,5230)
-   backdrop(z,t,finish)
+   backdrop(z,t,finish,!g.preview&&g.hits>=SOLAR)
    crown(g,z,head,d,finish,t)
    currents(g,head,z)
    if(z<460)at(0,z,0,()=>{
@@ -392,13 +392,13 @@
      if(pose===1)nourish(g,x,y,k,.68,g.preview?1:clamp((.42-age)*10))
     }
    })
-   if(!g.done)hud(g,t)
+   if(!g.done)hud(g)
    else if(g.ok){
     if(g.after>.81&&!g.bloomSound){g.bloomSound=true;SFX.play('rare')}
     if(g.after>1.85&&!g.launchSound){g.launchSound=true;SFX.play('whoosh');SFX.play('applause')}
     reveal(g,t)
    }else{
-    hud(g,t);pop('もう少し！',300,165,58,pink)
+    hud(g);pop('もう少し！',300,165,58,pink)
    }
   }
  })
