@@ -501,6 +501,8 @@ function raceScore(){
              choose([[0,1,2.25,2.875],[0,1.5,2.125,2.75]])]
  return bars.flatMap((bar,j)=>bar.map((beat,k)=>({t:1.65+(beat+j*4)*.64,k:k%2})))
 }
+// Rehearse the opening four beats on a loop without judging any of the live notes.
+function raceDemoTime(g){return g.notes[0].t-.32+g.anim%2.56}
 function finishTape(g){
  // Keep the tape intact right through the last input, even with 12 perfect early steps.
  const crossed=g.done&&g.ok
@@ -519,8 +521,13 @@ function finishTape(g){
  if(crossed)pop('GOAL！',300,345,54,gold)
 }
 levels.push({
- title:'れみひゅー 二人三足',short:'二人三足',pads:['外腳','綁腳'],goal:'合拍跑出 12 步',hint:'配合白圈交替踏步。每局都有不同的休拍、切分和連拍。跑完整段 16 拍，踏中最少 12 拍才可衝線。',
+ title:'れみひゅー 二人三足',short:'二人三足',pads:['外腳','綁腳'],goal:'合拍跑出 12 步',hint:'標記進入白圈時，按相同顏色的鍵。留意休拍和連拍，16 拍中踏中 12 拍即可衝線。',
+ tryHint:'對準白圈，試按亮起的鍵。16 拍中踏中 12 拍即可過關。',
  init(g){g.notes=raceScore();g.dur=g.notes.at(-1).t+.54;g.pre=0;g.stride=0},
+ tryPad(g,k){
+  g.demo={k,at:g.anim,hit:g.notes.slice(0,4).some(n=>n.k===k&&Math.abs(n.t-raceDemoTime(g))<=.19)}
+  SFX.play(k?'cue2':'cue0')
+ },
  tap(g,k){
   let n=g.notes.find(n=>!n.judged)
   if(!n||g.done)return
@@ -542,9 +549,10 @@ levels.push({
  },
  draw(g){
   scene('field')
-  let t=g.preview?(g.anim%2.56)+1.1:g.t
-  let p=g.preview?Math.floor(t/.64)%2:g.stride,scale=.73+.21*clamp(g.hits/12)
-  let y=153+g.hits*1.5-clamp(1-(g.anim-g.flash)*6)*13
+  const t=g.preview?raceDemoTime(g):g.t
+  const demo=g.preview&&g.demo&&g.anim-g.demo.at<.32?g.demo:null
+  const p=demo?1-demo.k:g.preview?Math.floor((g.anim+.32)/.64)%2:g.stride,scale=.73+.21*clamp(g.hits/12)
+  const y=153+g.hits*1.5-clamp(1-(g.anim-(demo?demo.at:g.flash))*6)*13
   let x=99*scale
   for(let i=0;i<2;i++)actor((i?'runR':'runH')+p,300+(2*i-1)*x,y,scale)
   const tie=y+(348-p*45)*scale
@@ -553,11 +561,18 @@ levels.push({
   if(!g.preview&&g.t>=1.4)meter(159,559,282,g.notes.filter(n=>n.judged).length/16,gold)
   box(24,20,552,58,28,'#102e47d9')
   circle(87,49,30,ink,white,5)
-  for(let n of g.notes){
-    const nx=87+(n.t-t)*224
+  for(const [i,n] of g.notes.entries()){
+    const beat=g.preview?g.notes[0].t+i*.64:n.t
+    const nx=87+(beat-t)*224
     if(n.judged||nx<34||nx>559)continue
     circle(nx,49,24,n.k?'#1773de':'#ed6113',white)
     label(n.k?'綁':'外',nx,50,22,white)
+  }
+  if(g.preview){
+   const next=Math.floor((g.anim%2.56)/.64)
+   const cue=g.notes[next]
+   for(let i=0;i<2;i++)pads.children[i].classList.toggle('cue',i===cue.k&&Math.abs(t-cue.t)<=.19)
+   if(demo)pop(demo.hit?'GOOD':this.pads[demo.k],300,110,34,demo.hit?gold:demo.k?'#2286ff':'#ff8423')
   }
   if(g.preview||g.t<1.4){tag('坂川陽香',147,538,183,'#e75b10',white);tag('徳永羚海',453,538,183,'#156bcc',white)}
  }

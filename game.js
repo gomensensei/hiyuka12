@@ -116,6 +116,7 @@ function showTrack(){
 }
 function info(phase,goal,hint){txt('#phase',phase);txt('#goal',goal);txt('#hint',hint)}
 function options(k,s,go,k2,s2,other){
+ $('#panel').classList.remove('racePanel')
  $('#play').hidden=false;pads.hidden=true;alt.hidden=false
  buttonText(button,k,s);button.onclick=()=>{clickFX();go()}
  buttonText(alt,k2,s2);alt.onclick=()=>{clickFX();other()}
@@ -127,10 +128,11 @@ function brief(id){
  l.init(g);tune()
  document.body.classList.toggle('duet',id>=9)
  txt('#title',l.title);txt('#number',(practice?'練習 ':'')+pad(id+1))
- info(practice?'自由練習':'第 '+(id+1)+' 關',l.goal,l.hint)
+ info(practice?'自由練習':'第 '+(id+1)+' 關',l.goal,l.tryHint||l.hint)
  $('#moment').hidden=true
  setVehiclePicker(id===3)
  options('play','開始遊戲',begin,practice?'map':'home',practice?'選關':'首頁',practice?showMap:home)
+ if(l.tryPad){updatePads();pads.hidden=false}
  showTrack();draw(0)
  if(id===2)SFX.play('ropeReady')
  if(id===6)SFX.voice('aru')
@@ -228,7 +230,8 @@ function resultScene(){
 }
 function updatePads(){
  const r=g,labels=r.labels||r.l.pads
- document.body.classList.toggle('bloomLive',r.id===11);pads.replaceChildren();pads.className=r.id===6?'quiz':''
+ $('#panel').classList.toggle('racePanel',r.id===9)
+ document.body.classList.toggle('bloomLive',r.id===11);pads.replaceChildren();pads.className=r.id===6?'quiz':r.id===9?'race':''
  labels.forEach((text,k)=>{
   const b=document.createElement('button')
   b.setAttribute('aria-label',L(text)+' '+(labels.length===1?'Space':(labels.length===2?'AD':'ASD')[k]))
@@ -250,13 +253,42 @@ function updatePads(){
     phrase.replaceChildren(start,ending)
    }
   }
-  b.onpointerdown=e=>{if(e.button!==0)return;e.preventDefault();b.setPointerCapture(e.pointerId);press(k)}
-  b.onpointerup=b.onlostpointercapture=b.onpointercancel=()=>lift(k)
+  if(r.id===11)bindTreePad(b)
+  else{
+   b.onpointerdown=e=>{if(e.button!==0)return;e.preventDefault();b.setPointerCapture(e.pointerId);press(k)}
+   b.onpointerup=b.onlostpointercapture=b.onpointercancel=()=>lift(k)
+  }
   b.onclick=e=>{if(!e.detail&&e.pointerType===undefined&&!r.l.hold){press(k);lift(k)}}
   pads.append(b)
  })
 }
+function bindTreePad(b){
+ // Both thumbs share one button. Releasing either thumb must leave the other active.
+ const held=new Map()
+ b.onpointerdown=e=>{
+  if(e.button!==0||mode!=='live'||paused||held.has(e.pointerId))return
+  e.preventDefault()
+  b.setPointerCapture(e.pointerId)
+  const box=b.getBoundingClientRect()
+  const side=e.clientX<box.left+box.width/2?'leftTouch':'rightTouch'
+  held.set(e.pointerId,side)
+  b.classList.add(side)
+  press(0)
+ }
+ b.onpointerup=b.onlostpointercapture=b.onpointercancel=e=>{
+  const side=held.get(e.pointerId)
+  if(!held.delete(e.pointerId))return
+  if(![...held.values()].includes(side))b.classList.remove(side)
+  if(!held.size)lift(0)
+ }
+}
 function press(k){
+ if(mode==='brief'&&!paused&&g.l.tryPad&&pads.children[k]){
+  pads.children[k].classList.add('down')
+  g.l.tryPad(g,k)
+  draw(0)
+  return
+ }
  if(mode!=='live'||paused||k<0||k>=(g.labels||g.l.pads).length||g.chosen&&g.id===6)return
  const b=pads.children[k];b.classList.add('down')
  g.l.tap(g,k)
@@ -284,6 +316,9 @@ function openHelp(isPause=false){
    if(muted){b.disabled=true;b.textContent+='（靜音）'}
    b.onclick=()=>{stop();SFX.unlock();if(key==='air'||key==='stamp')clip(key);else SFX.voice(key)}
   }
+  const diary=document.createElement('p')
+  diary.textContent=L('二人三足可在起跑前試按橙藍兩鍵。「意思の大木」加闊了雙色按鈕，方便左右拇指交替連按。')
+  article.querySelector('details:last-of-type p').before(diary)
   Clips.bind(article)
  }
  $('#less').onchange=e=>{saved.reduced=reduced=e.target.checked;document.body.classList.toggle('reduce',reduced);save()}
@@ -321,7 +356,9 @@ document.addEventListener('keydown',e=>{
   return
  }
  if(paused)return
- if(mode==='live'){const i=key(e);if(i>=0){e.preventDefault();press(i)}return}
+ if(mode==='live'||(mode==='brief'&&g.l.tryPad)){
+  const i=key(e);if(i>=0){e.preventDefault();press(i);return}
+ }
  if(e.code==='Space'&&mode==='brief'){e.preventDefault();begin()}
 })
 document.addEventListener('keyup',e=>{const i=key(e);if(i>=0)lift(i)})

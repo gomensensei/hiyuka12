@@ -46,7 +46,9 @@
 選出接在暱稱後的日文原句。|あだ名の続きはどれ？|Pick the original Japanese line.
 每次揭幕快慢不同。跟着兩下提示音，在第三拍心形到達白線時蓋印。五次中蓋中三次過關。|幕が上がる速さは毎回変わるよ。合図を2回聞いて、3拍目にハートが白線に重なったら押そう。5回中3回で成功！|The tempo changes each time. Listen for two cues, then stamp on beat three as the heart hits the white line. Hit 3 of 5.
 跟着兩下提示音，心形到白線時蓋印。|合図を2回聞いて、白線でスタンプ！|Hear two cues. Stamp on the white line.
-配合白圈交替踏步。每局都有不同的休拍、切分和連拍。跑完整段 16 拍，踏中最少 12 拍才可衝線。|白い輪で交互に踏もう。休みや裏拍、連打のパターンは毎回変化。16拍の最後まで走って12拍以上でゴール！|Alternate feet at the white ring. Rests, offbeats and fast pairs change every run. Finish all 16 beats with at least 12 hits.
+對準白圈，試按亮起的鍵。16 拍中踏中 12 拍即可過關。|白い輪で光るボタンを押してみよう！本番は16拍中12拍でクリア。|Try the lit button at the white ring. Hit 12 of 16 beats to win the race.
+二人三足可在起跑前試按橙藍兩鍵。「意思の大木」加闊了雙色按鈕，方便左右拇指交替連按。|二人三脚はスタート前にオレンジと青のボタンで練習できます。「意思の大木」のボタンも両手の親指で交互に連打しやすいように広げました。|Try the orange and blue buttons before the three-legged race. The Big Tree now has a wider button so you can tap with both thumbs.
+標記進入白圈時，按相同顏色的鍵。留意休拍和連拍，16 拍中踏中 12 拍即可衝線。|白い輪で同じ色のボタンを押そう。休みや連打に注意！16拍中12拍でゴール。|Match the colour at the white ring. Watch for rests and quick pairs. Hit 12 of 16 beats.
 羚海說話忽快忽慢，指針有時還會彈回。等指針進入黃區才吐槽。五次中命中三次過關。對白為遊戲原創。|羚海の話す速さは毎回違うよ。針が戻るフェイントに注意！黄色に入ったらツッコミ。5回中3回で成功。セリフはゲーム用の創作です。|Remi changes pace and the needle sometimes springs back. Wait for yellow to fire off a retort. Hit 3 of 5. Dialogue written for this game.
 提防假動作，進入黃區才出手。|フェイントに注意！黄色でツッコミ。|Watch for feints. Tap in yellow.
 連打讓大樹長高！|連打で大木を育てよう！|Tap to grow the tree!
