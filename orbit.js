@@ -1,7 +1,10 @@
 'use strict'
 // The view follows the leading shoot, while roots and lateral branches stay in world space.
 ;(()=>{
- const DURATION=60,GOAL=150,SOLAR=250,HEIGHT=5560
+ const DURATION=60,GOAL=150,SOLAR=480
+ // Keep the original route up to Mars, then extend the climb at the same pace.
+ const STEP=5560/250,HEIGHT=SOLAR*STEP,FINAL_Z=HEIGHT-330
+ const chimes=[320,1590,2490,3980,4990,6070,7140,8200,9230,10000]
  const ease=x=>{x=clamp(x);return x*x*(3-2*x)}
  const span=(x,a,b)=>ease((x-a)/(b-a))
  const pathCache=new Map()
@@ -69,7 +72,17 @@
   [3110,540,132,'giant',['#ce7856','#ffc086','#ae5145','#fff1d5'],.24],
   [3810,75,70,'red',['#be453c','#ff8554','#ab3b34','#ffc479'],-.26],
   [4240,473,84,'rings',['#56bfe0','#86eddb','#3164cd','#e0fcfd'],.45],
-  [4665,93,48,'ice',['#6855da','#a992f2','#633cc0','#d5d1ff'],-.16]
+  [4665,93,48,'ice',['#6855da','#a992f2','#633cc0','#d5d1ff'],-.16],
+  [5190,505,91,'glacier',['#398bda','#8be5fa','#2964af','#edfeff'],.12],
+  [5720,97,82,'crab',['#dc3546','#ff7554','#942242','#ffeed2'],-.19],
+  [6270,481,77,'rings',['#9b58bd','#e9abfc','#743694','#fff0b2'],-.93],
+  [6800,92,98,'lava',['#522451','#944167','#380f49','#ffba5f'],.32],
+  [7330,503,78,'tracks',['#248f83','#8bd77c','#116660','#e4fab0'],.12],
+  [7860,90,111,'vortex',['#2853b4','#55b7f5','#263793','#ccfaff'],-.38],
+  [8390,508,87,'sakura',['#e1569b','#ff9fc8','#a93377','#fff1df'],.18],
+  [8910,90,70,'prism',['#7553c9','#bc97fb','#473294','#f1dcff'],-.26],
+  [9500,117,70,'rings',['#f3642c','#ffaf48','#c53d3b','#fff3c0'],.43],
+  [9700,482,70,'rings',['#3977df','#69cfff','#2b459e','#e0fffc'],-.43]
  ]
  function planet(x,y,r,type,p,angle){
   const [a,b,d,f]=p
@@ -95,6 +108,55 @@
      for(const [xx,yy,rr] of [[-38,-40,24],[28,21,26],[50,-36,9],[-40,50,16],[-65,20,6],[6,-17,6],[56,65,9]]){
       oval(xx,yy+4,rr,rr*.83,f);oval(xx,yy,rr,rr*.83,d);oval(xx+1,yy+5,rr*.76,rr*.55,a)
      }
+    }else if(type==='glacier'){
+     fill('M-104 22L-64 -46L-35 -13L4 -78L47 -12L71 -34L109 21V108H-104Z',f)
+     fill('M-104 24L-65 -44L-50 7L-29 -5L5 -76L-6 -2L22 -20L49 -9L70 -32L64 22L110 27V110H-104Z',a)
+     fill('M-105 25L-57 32L1 15L60 37L108 20V105H-105Z',b)
+     fill('M-101 40L-27 45L-44 61L58 75L-16 76L-63 63L-43 51Z',f)
+     star(49,-48,13,f)
+    }else if(type==='crab'){
+     for(const side of [-1,1])at(0,0,0,()=>{
+      for(let i=0;i<3;i++){
+       line(22,i*13,55,7+i*18,7,f)
+       line(55,7+i*18,60,16+i*18,7,f)
+      }
+      line(28,2,55,-20,9,f)
+      fill('M49 -15Q24 -20 33 -51L52 -35L67 -56Q88 -21 58 -14Z',f)
+      circle(16,-18,11,f);circle(16,-19,5,d)
+     },side,1)
+     oval(0,12,43,31,f)
+     fill('M-12 11Q0 20 12 11Q2 33 -12 11Z',d)
+     for(const [x,y,r] of [[-66,7,5],[-21,71,8],[13,-66,6],[42,61,4]])circle(x,y,r,a)
+    }else if(type==='lava'){
+     fill('M-102 -64L-61 -40L-31 -45L6 -7L28 -28L66 -18L101 -51L63 4L25 -10L15 12L29 32L-4 69L8 102L-23 68L4 33L-11 5L-40 3L-112 30L-54 -11L-18 -15L-38 -32L-57 -25Z',d)
+     fill('M-102 -64L-58 -37L-33 -40L0 -10L-4 -3L-35 -32L-59 -33ZM-104 27L-48 -9L-3 -11L27 -21L64 -7L104 -57L67 -1L28 -14L7 0L18 32L-15 68L7 104L-22 67L9 30L-8 -5L-44 -3Z','#ff6c39')
+     fill('M-74 7L-46 -6L-4 -9L26 -17L2 -4L14 31L-13 60L9 32L-6 -7L-46 -3Z',f)
+     for(const [x,y,r] of [[52,31,13],[-50,42,17],[23,-64,10]]){circle(x,y,r,a);circle(x-2,y-1,r*.5,'#f46939')}
+    }else if(type==='tracks'){
+     fill('M-98 62Q-7 67 -42 -5T-17 -108H69Q-34 -27 35 15T14 108H-85Z',f)
+     for(const [x,y,angle] of [[-27,63,-.42],[10,26,-.62],[-22,-14,.02],[1,-57,.45]]){
+      at(x,y,angle,()=>fill('M-7 11L-22 -14L-9 -8L-5 -5L0 -25L6 -5L21 -15L11 9Q3 21 -7 11Z',d),.91)
+     }
+     for(const [x,y] of [[-60,-23],[63,13],[-72,14],[44,-50]])oval(x,y,7,15,a,.65)
+    }else if(type==='vortex'){
+     for(let i=0;i<4;i++)at(0,0,i*Math.PI/2,()=>{
+      fill('M-4 -7C76 -22 53 -105 -16 -105C81 -120 118 -11 20 3Z',a)
+      fill('M16 -15C69 -39 51 -89 18 -101C85 -91 74 -24 16 -15Z',f)
+     })
+     circle(0,0,16,d,f,6)
+    }else if(type==='sakura'){
+     for(const [x,y,r,tilt] of [[-24,-21,38,-.21],[44,34,32,.35],[-43,58,19,.45],[50,-47,17,.1]]){
+      at(x,y,tilt,()=>{
+       for(let i=0;i<5;i++)at(0,0,i*tau/5,()=>fill('M0 3C-8 0 -33 -32 -6 -40L0 -33L6 -40C33 -32 8 0 0 3Z',f))
+       circle(0,0,10,gold)
+      },r/38)
+     }
+    }else if(type==='prism'){
+     fill('M-105 -19L-57 -82L12 -31L48 -98L101 -36L52 14L62 97L-60 90Z',a)
+     fill('M-105 -19L12 -31L-15 28L-60 90ZM12 -31L48 -98L52 14Z',f)
+     fill('M-15 28L52 14L62 97L-60 90ZM52 14L101 -36L102 36Z',d)
+     fill('M-15 28L12 -31L52 14ZM-15 28L62 97L-60 90Z',b)
+     star(51,11,17,white)
     }else{
      fill('M-108 -63Q0 -44 108 -64L108 -39Q0 -21 -108 -41ZM-107 18Q0 40 107 23L107 36Q0 56 -107 35Z',a)
      fill('M-107 -22Q-20 -9 107 -28L107 0Q0 15 -107 0ZM-94 44Q-8 67 91 51L86 79Q-5 86 -88 69Z',f)
@@ -143,6 +205,16 @@
    const sky=c.createLinearGradient(0,0,0,620)
    sky.addColorStop(0,'#181639');sky.addColorStop(.55,'#263075');sky.addColorStop(1,'#9150a1')
    box(-16,-16,632,632,0,sky)
+   fade(span(z,4540,5580),()=>{
+    const deep=c.createLinearGradient(70,0,455,620)
+    deep.addColorStop(0,'#150e3e');deep.addColorStop(.59,'#233875');deep.addColorStop(1,'#098e9f')
+    box(-16,-16,632,632,0,deep)
+   })
+   fade(span(z,7420,8320),()=>{
+    const dusk=c.createLinearGradient(500,0,125,650)
+    dusk.addColorStop(0,'#161c55');dusk.addColorStop(.62,'#612c89');dusk.addColorStop(1,'#e4628a')
+    box(-16,-16,632,632,0,dusk)
+   })
    fade(1-span(z,1450,2110),()=>{
     const horizon=c.createLinearGradient(0,250,0,600)
     horizon.addColorStop(0,'#ff9a5100');horizon.addColorStop(.7,'#ffa785b0');horizon.addColorStop(1,'#fff0b4')
@@ -205,7 +277,7 @@
   },.13+.87*d)
   // Pass each branch behind the crown on the way up. Its point of attachment
   // depends on the distance from the roots, not on the position of the camera.
-  for(let j=Math.max(0,Math.floor((base-740)/140));j<44;j++){
+  for(let j=Math.max(0,Math.floor((base-740)/140));j<Math.ceil(HEIGHT/140);j++){
    const y=base-102-140*j,side=j%2?1:-1,k=span(y-head,85,190)
    if(y<head+84)break
    const long=.88+.14*sin(j*2.47)
@@ -233,7 +305,7 @@
    leafMass(0,52,1.07,.02)
    leafMass(-75,-4,1,-.12);leafMass(74,-4,.95,.12,-1)
    leafMass(0,-32,1.06,.01)
-   const count=Math.min(19,Math.floor(g.hits*19/GOAL))
+   const count=Math.floor(19*clamp(g.hits/GOAL)+10*clamp((g.hits-GOAL)/(SOLAR-GOAL)))
    for(let j=0;j<34;j++){
     const b=j<count?1:clamp(finish*1.8-j/36)
     const a=j*2.4,r=Math.sqrt((j+.5)/34),x=179*r*cos(a),y=4+76*r*sin(a)+Math.abs(x)*.13
@@ -332,7 +404,7 @@
   const taps=g.preview?11:g.hits,charged=taps>=GOAL,solar=taps>=SOLAR
   const bounce=reduced?0:clamp(1-(g.anim-g.lastTap)*7)
   box(69,18,462,57,29,ink)
-  at(160,48,0,()=>label(taps+' / '+(charged?SOLAR:GOAL),0,0,27,solar?gold:charged?'#79ffcb':white,151),1+.065*bounce)
+  at(160,48,0,()=>label(solar?taps+' HIT':taps+' / '+SOLAR,0,0,27,solar?gold:charged?'#79ffcb':white,151),1+.065*bounce)
   box(251,38,213,17,9,'#416281')
   if(taps){
    const bar=c.createLinearGradient(251,0,464,0)
@@ -346,7 +418,7 @@
  }
  Object.assign(levels[levels.length-1],{
   goal:'連打讓大樹長高！',
-  hint:'60 秒內連按橙藍按鈕、空白鍵或遊戲畫面。每按一下才會長高，停手就停。150 下過關，250 下才會看見太陽！',
+  hint:'60 秒內連按橙藍按鈕、空白鍵或遊戲畫面。停手就停止生長。150 下過關，平均每秒 8 下，按滿 480 下就能抵達太陽！',
   init(g){
    g.dur=DURATION;g.lastTap=-5
    g.growth=g.size=g.travel=g.threshold=0
@@ -356,14 +428,18 @@
    g.lastTap=g.anim
    award(g,0,300,452,g.hits%2?'seed':'water')
    g.growth=g.hits
-   g.points=Math.min(1000,g.hits*4)
+   // Keep 600 points at the basic clear. Award the last 400 across the extended route.
+   g.points=g.hits<=GOAL?g.hits*4:600+Math.round(400*clamp((g.hits-GOAL)/(SOLAR-GOAL)))
    // Only a press advances the camera. Waiting and clearing never add height.
-   g.travel=HEIGHT*clamp(g.hits/SOLAR)
+   g.travel=STEP*Math.min(g.hits,SOLAR)
    g.size=clamp(g.travel/315)
-   const next=[320,1590,2490,3980,4990][g.threshold]
+   const next=chimes[g.threshold]
    if(g.travel>=next){SFX.play(g.threshold%2?'rare':'rise');g.threshold++}
    g.status=g.hits<GOAL?'還差 '+(GOAL-g.hits)+' 下':g.hits<SOLAR?'已達標！':'滿分！'
-   if(g.hits%25===0){
+   if(g.hits===SOLAR){
+    SFX.play('transform')
+    feedback(g,'480 HIT！',300,112,gold)
+   }else if(g.hits%25===0){
     SFX.play('levelup')
     feedback(g,g.hits+' HIT！',300,116,gold)
    }else if(g.hits%5===0)SFX.play('good')
@@ -380,7 +456,7 @@
    const t=reduced?0:g.anim
    const trip=g.preview?246:g.travel,d=g.preview?.77:g.size
    const z=Math.max(0,trip-330),finish=g.done&&g.ok?span(g.after,0,1.35):0
-   const head=478-55-224*d+52*span(z,0,440)+78*span(z,4600,5230)
+   const head=478-55-224*d+52*span(z,0,440)+78*span(z,FINAL_Z-630,FINAL_Z)
    backdrop(z,t,finish,!g.preview&&g.hits>=SOLAR)
    crown(g,z,head,d,finish,t)
    currents(g,head,z)

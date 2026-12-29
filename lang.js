@@ -50,14 +50,14 @@
 羚海說話忽快忽慢，指針有時還會彈回。等指針進入黃區才吐槽。五次中命中三次過關。對白為遊戲原創。|羚海の話す速さは毎回違うよ。針が戻るフェイントに注意！黄色に入ったらツッコミ。5回中3回で成功。セリフはゲーム用の創作です。|Remi changes pace and the needle sometimes springs back. Wait for yellow to fire off a retort. Hit 3 of 5. Dialogue written for this game.
 提防假動作，進入黃區才出手。|フェイントに注意！黄色でツッコミ。|Watch for feints. Tap in yellow.
 連打讓大樹長高！|連打で大木を育てよう！|Tap to grow the tree!
-60 秒內連按橙藍按鈕、空白鍵或遊戲畫面。每按一下才會長高，停手就停。150 下過關，250 下才會看見太陽！|60秒間、ボタンか画面をタップ、またはスペースキーを連打！押した分だけ木が伸びるよ。150回でクリア、250回で太陽に到達！|Tap the button, tap the scene or press Space for 60 seconds. The tree only grows when you tap. Clear with 150 taps or reach the sun with 250!
-150 下過關，250 下見太陽！|150回でクリア、250回で太陽へ！|150 taps to clear, 250 to reach the sun!
+60 秒內連按橙藍按鈕、空白鍵或遊戲畫面。停手就停止生長。150 下過關，平均每秒 8 下，按滿 480 下就能抵達太陽！|ボタン、画面、スペースキーのどれかを60秒間連打！押した分だけ木が伸びるよ。150回でクリア、毎秒8回のペースで480回押すと太陽へ！|Tap the button, the scene or Space for 60 seconds. The tree stops when you stop. Clear at 150 taps. Average 8 taps per second to reach the sun at 480!
+150 下過關，480 下見太陽！|150回でクリア、480回で太陽へ！|150 taps to clear, 480 to reach the sun!
 橙藍連打|オレンジと青のボタンを連打|Tap the orange-and-blue button
 已達標！|クリア達成！|Goal met!
 星空盛放！|星空で満開！|Star bloom!
 太陽滿開！|太陽で満開！|Solar bloom!
 滿分！|満点！|Max score!
-新增三輪積木、四次滑圓和變化跳繩。劇場鏡頭逐輪加速，成員題改用日文原句。每按一下，大樹才會長高。150 下過關，250 下才會見到太陽！進度只儲存在此瀏覽器。|積み木は3ラウンド、スイーは4回。大縄の判定と劇場のテンポも変化！あるあるは原文で出題。大木は押した分だけ成長。150回でクリア、250回で太陽へ！進行状況はこのブラウザのみに保存されます。|Three tower rounds, four slides, moving jump targets and a faster theatre tour. Match the original Japanese lines. Each tap grows the tree. Clear with 150 taps or reach the sun with 250! Progress stays in this browser.
+新增三輪積木、四次滑圓和變化跳繩。劇場鏡頭逐輪加速，成員題改用日文原句。太空旅程新增十個星球。150 下過關，480 下才會見到太陽！進度只儲存在此瀏覽器。|積み木は3ラウンド、スイーは4回。大縄の判定と劇場のテンポも変化！あるあるは原文で出題。新たに10個の星が登場。150回でクリア、480回で太陽へ！進行状況はこのブラウザのみに保存されます。|Three tower rounds, four slides, moving jump targets and a faster theatre tour. Match the original Japanese lines. Explore ten new planets. Clear with 150 taps or reach the sun with 480! Progress stays in this browser.
 返回首頁|タイトルへ|Home
 回首頁|タイトルへ|Home
 首頁|ホーム|Home
