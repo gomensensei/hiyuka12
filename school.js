@@ -697,7 +697,7 @@
      r.dealDone=true;SFX.play('crowd');r.status='80 → 8！';punch(394,115,true)
      info('再挑戰','11 人一起跳 8 下','橙圈縮至與白圈重合時按一下。')
     }
-    if(t>=r.start){r.phase='intro';bowPending=false;updatePads()}
+    if(t>=r.start){r.phase='intro';bowPending=false;updatePads();readyStart();return}
    }
    if(r.phase==='intro'){
     r.status='預備…'

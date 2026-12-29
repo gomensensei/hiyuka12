@@ -3,12 +3,22 @@
   'use strict'
   const languages = ['zh-HK', 'ja', 'en']
   const key = 'tool48:hiyuka12:lang'
-  let current = languages[0]
   const hashLang = () => location.hash.match(/^#lang=(zh-HK|ja|en)$/)?.[1]
+  function deviceLanguage() {
+    const preferred = navigator.languages?.length ? navigator.languages : [navigator.language]
+    for (const locale of preferred) {
+      const code = String(locale).toLowerCase().split(/[-_]/)[0]
+      if (code === 'zh' || code === 'yue') return 'zh-HK'
+      if (code === 'ja' || code === 'en') return code
+    }
+    return 'en'
+  }
+  // Only a deliberate switch is stored. An automatic choice follows the browser on the next visit.
+  let saved
   try {
-    const saved = hashLang() || localStorage.getItem(key)
-    if (languages.includes(saved)) current = saved
+    saved = localStorage.getItem(key)
   } catch {}
+  let current = hashLang() || (languages.includes(saved) ? saved : deviceLanguage())
   document.documentElement.lang = current
   Object.defineProperty(window, 'lang', {
     configurable: true,
@@ -46,6 +56,7 @@
 選出接在暱稱後的日文原句。|あだ名の続きはどれ？|Pick the original Japanese line.
 每次揭幕快慢不同。跟着兩下提示音，在第三拍心形到達白線時蓋印。五次中蓋中三次過關。|幕が上がる速さは毎回変わるよ。合図を2回聞いて、3拍目にハートが白線に重なったら押そう。5回中3回で成功！|The tempo changes each time. Listen for two cues, then stamp on beat three as the heart hits the white line. Hit 3 of 5.
 跟着兩下提示音，心形到白線時蓋印。|合図を2回聞いて、白線でスタンプ！|Hear two cues. Stamp on the white line.
+首次遊玩會跟隨瀏覽器的語言偏好。每關開始及重試時，請等到「GO!」才按鍵。|初回はブラウザの言語設定に合わせて表示します。スタートも再挑戦も「GO!」の合図で操作開始！|The game follows your browser’s language preferences on your first visit. Wait for GO! at the start of each stage and retry.
 對準白圈，試按亮起的鍵。16 拍中踏中 12 拍即可過關。|白い輪で光るボタンを押してみよう！本番は16拍中12拍でクリア。|Try the lit button at the white ring. Hit 12 of 16 beats to win the race.
 二人三足可在起跑前試按橙藍兩鍵。「意思の大木」加闊了雙色按鈕，方便左右拇指交替連按。|二人三脚はスタート前にオレンジと青のボタンで練習できます。「意思の大木」のボタンも両手の親指で交互に連打しやすいように広げました。|Try the orange and blue buttons before the three-legged race. The Big Tree now has a wider button so you can tap with both thumbs.
 標記進入白圈時，按相同顏色的鍵。留意休拍和連拍，16 拍中踏中 12 拍即可衝線。|白い輪で同じ色のボタンを押そう。休みや連打に注意！16拍中12拍でゴール。|Match the colour at the white ring. Watch for rests and quick pairs. Hit 12 of 16 beats.

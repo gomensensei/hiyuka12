@@ -4,9 +4,9 @@
 
 從福井的自我介紹、常識測驗的妙答，到與徳永羚海組成「れみひゅー」一同上場，十二關串起坂川陽香七年來的回憶。每次過關都有一段小故事。完成全程後，由「坂柳陽香」揭曉總成績。這是一款慶祝陽香二十歲及首次亮相七周年的非官方應援遊戲。
 
-**日本語**　坂川陽香さんの20歳とお披露目7周年を祝う、全12ステージの非公式ファンゲームです。ホーム右上の「繁」を押すと日本語に切り替わります。「挑戦する」で第1戦へ。「ステージ選択」から好きなゲームを練習できます。
+**日本語**　坂川陽香さんの20歳とお披露目7周年を祝う、全12ステージの非公式ファンゲームです。初回はブラウザの言語設定に合わせて表示されます。言語の切り替えはホーム右上のボタンから。「挑戦する」で第1戦へ。「ステージ選択」から好きなゲームを練習できます。
 
-**English**　Celebrate Hiyuka Sakagawa’s 20th birthday and seven years since her debut in this unofficial fan game. Tap **繁** then **日** on the home screen to switch to English. Choose **Start** for all 12 stages or **Pick a stage** to practise.
+**English**　Celebrate Hiyuka Sakagawa’s 20th birthday and seven years since her debut in this unofficial fan game. The game follows your browser’s language preferences on your first visit. Change the language at the top right of the home screen. Choose **Start** for all 12 stages or **Pick a stage** to practise.
 
 ## 離線遊玩
 
@@ -22,7 +22,8 @@
 | TOOL48 | 左上角可另開 Tool48 首頁。首頁及選關畫面下方亦有工具、遊戲、聯絡及私隱連結。 |
 | 開始挑戰 | 由第一關開始，過關後自動記錄進度，失手可重試。離開後可在首頁選擇「繼續第 … 關」。 |
 | 自由選關 | 練習任何一關，只更新該關的最佳紀錄，保留原有闖關進度。 |
-| 繁 → 日 → EN | 在首頁右上角切換繁體中文、日文及英文。切換時會重新載入頁面。標題、成員暱稱及部分節目金句保留日文。 |
+| 繁 → 日 → EN | 首次按瀏覽器偏好選用繁體中文、日文或英文，沒有相符語言時使用英文。在首頁右上角手動切換後，瀏覽器會記住選擇。網址中的 `#lang=zh-HK`、`#lang=ja` 或 `#lang=en` 優先。標題、成員暱稱及部分節目金句保留日文。 |
+| READY? → GO! | 每關開始及重試時有 1.35 秒準備時間，可先看清按鈕位置。「GO!」出現才開始計時及接受操作。 |
 | 觸控與滑鼠 | 直接按畫面上的按鈕。只有一個按鈕時，亦可按遊戲畫面。連打須逐次按下及放開。 |
 | 鍵盤 | 三鍵由左至右或由上至下為 **A、S、D**。兩鍵用 **A、D**，單鍵用 **空白鍵**。在關卡說明頁按空白鍵即可開始。 |
 | 暫停與說明 | 遊玩時按 **Esc** 或右上角的暫停鍵，可繼續、重玩本關或離開。按 **？** 可查閱說明、減少畫面震動及粒子、試聽語音或匯入片段。 |
@@ -97,6 +98,14 @@ Tool48 正式網站沿用全站 GA4 設定，記錄頁面瀏覽、介面操作�
 自訂檔案只在本機處理，不會上傳。直接開啟 HTML 時，重新載入頁面或切換語言後須重新匯入。經網站開啟時，若瀏覽器支援 IndexedDB，則可在該瀏覽器保留副本。移除副本不會刪除原檔。
 
 ## 遊戲日記
+
+### 2026.12.29　READY? GO!
+
+**繁體中文**　首次遊玩會按瀏覽器偏好選擇語言。每關開始及重試時，請等到「GO!」才按鍵。
+
+**日本語**　初回はブラウザの言語設定に合わせて表示します。スタートも再挑戦も「GO!」の合図で操作開始！
+
+**English**　The game now detects your preferred language. Wait for GO! at the start of each stage and retry.
 
 ### 2026.12.29　起跑練習與雙手連打
 

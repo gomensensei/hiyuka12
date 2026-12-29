@@ -156,6 +156,25 @@ function levelEvent(name,id,extra={}){
  if(!window.Tool48Analytics||typeof window.gtag!=='function')return
  window.gtag('event',name,{tool_name:'hiyuka12',level_name:'stage_'+pad(id+1),game_mode:practice?'practice':'campaign',...extra})
 }
+const readyLength=1.35
+function readyStart(){
+ mode='ready'
+ g.readyTime=0;g.readyBeat=0
+ g.status='準備就緒'
+ SFX.play('cue0')
+}
+function tickReady(dt){
+ g.readyTime+=dt
+ if(g.readyTime>=readyLength){
+  mode='live'
+  g.goAt=g.anim
+  g.status='開始！'
+  SFX.play('focus')
+  tune()
+ }else if(g.readyBeat<2&&g.readyTime>=(g.readyBeat+1)*readyLength/3){
+  SFX.play('cue'+(++g.readyBeat))
+ }
+}
 function begin(){
  if(!loaded||mode!=='brief')return
  levelEvent('level_start',g.id)
@@ -166,9 +185,12 @@ function begin(){
  '只看最底層，一次按一個顏色。','按住畫圓，留意四次不同的速度。','橙圈與白圈重合時按一下。','按住加速或煞車，讓黃星停在綠區。','連按按鈕，愈快吃完分數愈高！','記住提示，等斷訊後再按。','選出接在暱稱後的日文原句。','手指打開，按一次快門。','跟着兩下提示音，心形到白線時蓋印。','看白圈，跟着橙藍標記按鍵。','提防假動作，進入黃區才出手。','150 下過關，480 下見太陽！'
  ]
  info('挑戰中',g.l.goal,live[g.id]);updatePads();frameAt=performance.now()
- SFX.stopVoice();SFX.play('focus');tune()
+ SFX.stopVoice()
  if(g.id===0&&g.round)g.l.resumeRound(g)
+ // Let the hosts finish the rope cutscene before the countdown.
  if(g.phase==='bow')SFX.play('bow')
+ else readyStart()
+ tune()
  draw(0)
 }
 function end(r,ok,summary,wait=1.04){
@@ -255,7 +277,7 @@ function updatePads(){
   }
   if(r.id===11)bindTreePad(b)
   else{
-   b.onpointerdown=e=>{if(e.button!==0)return;e.preventDefault();b.setPointerCapture(e.pointerId);press(k)}
+   b.onpointerdown=e=>{if(e.button!==0||mode==='ready')return;e.preventDefault();b.setPointerCapture(e.pointerId);press(k)}
    b.onpointerup=b.onlostpointercapture=b.onpointercancel=()=>lift(k)
   }
   b.onclick=e=>{if(!e.detail&&e.pointerType===undefined&&!r.l.hold){press(k);lift(k)}}
@@ -316,19 +338,26 @@ function openHelp(isPause=false){
    if(muted){b.disabled=true;b.textContent+='（靜音）'}
    b.onclick=()=>{stop();SFX.unlock();if(key==='air'||key==='stamp')clip(key);else SFX.voice(key)}
   }
-  const diary=document.createElement('p')
-  diary.textContent=L('二人三足可在起跑前試按橙藍兩鍵。「意思の大木」加闊了雙色按鈕，方便左右拇指交替連按。')
-  article.querySelector('details:last-of-type p').before(diary)
+  const history=article.querySelector('details:last-of-type p')
+  for(const entry of [
+   '首次遊玩會跟隨瀏覽器的語言偏好。每關開始及重試時，請等到「GO!」才按鍵。',
+   '二人三足可在起跑前試按橙藍兩鍵。「意思の大木」加闊了雙色按鈕，方便左右拇指交替連按。'
+  ]){
+   const item=document.createElement('p')
+   item.textContent=L(entry)
+   history.before(item)
+  }
   Clips.bind(article)
  }
  $('#less').onchange=e=>{saved.reduced=reduced=e.target.checked;document.body.classList.toggle('reduce',reduced);save()}
  function action(text,fn){let b=document.createElement('button');b.textContent=text;b.onclick=()=>{sheet.close();setPaused(false);clickFX();fn()};article.append(b)}
- action(g&&mode==='live'?'繼續遊戲':'關閉',()=>{})
+ action(isPause?'繼續遊戲':'關閉',()=>{})
  if(isPause){action('重新挑戰本關',()=>{brief(g.id);begin()});action(practice?'返回選關':'返回首頁',practice?showMap:home)}
  sheet.showModal()
 }
 sheet.onclose=()=>{SFX.stopVoice();Clips.stop();setPaused(false)}
-$('#brand').addEventListener('click',()=>{if(mode==='live'&&!paused)openHelp(true)})
+const inPlay=()=>mode==='ready'||mode==='live'
+$('#brand').addEventListener('click',()=>{if(inPlay()&&!paused)openHelp(true)})
 $('#choose').onclick=()=>{clickFX();showMap()}
 $('#start').onclick=()=>{clickFX();newRun()}
 $('#resume').onclick=()=>{clickFX();newRun(saved.run)}
@@ -350,20 +379,53 @@ document.addEventListener('keydown',e=>{
  if(e.code==='Escape'){
   e.preventDefault()
   if(sheet.open){e.preventDefault();sheet.close()}
-  else if(mode==='live')openHelp(true)
+  else if(inPlay())openHelp(true)
   else if(mode==='brief'||mode==='judge')practice?showMap():home()
   else if(mode==='map'||mode==='final')home()
   return
  }
  if(paused)return
+ if(mode==='ready'){if(key(e)>=0||e.code==='Space')e.preventDefault();return}
  if(mode==='live'||(mode==='brief'&&g.l.tryPad)){
   const i=key(e);if(i>=0){e.preventDefault();press(i);return}
  }
  if(e.code==='Space'&&mode==='brief'){e.preventDefault();begin()}
 })
 document.addEventListener('keyup',e=>{const i=key(e);if(i>=0)lift(i)})
-document.addEventListener('visibilitychange',()=>{if(document.hidden&&mode==='live'&&!paused)openHelp(true)})
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&inPlay()&&!paused)openHelp(true)})
 window.addEventListener('blur',()=>{if(g?.l.hold)(g.labels||g.l.pads).forEach((_,i)=>lift(i))})
+function drawStartCue(r){
+ const ready=mode==='ready'
+ const age=ready?r.readyTime:r.anim-r.goAt
+ if(!ready&&!(mode==='live'&&age>=0&&age<.43))return
+ const color=r.id>=9?'#2286ff':'#f33d37'
+ const enter=clamp(age/.16),exit=ready?0:clamp((age-.19)/.24)
+ const scale=reduced?1:1-.25*(1-enter)**2+.065*sin(enter*Math.PI)-.2*exit
+ c.save()
+ c.globalAlpha=1-exit
+ if(ready)box(0,0,600,600,0,'#0a243961')
+ at(300,ready?280:231-(reduced?0:exit*82),-.065,()=>{
+  const word=ready?'READY?':'GO!',size=ready?95:121,w=ready?408:302
+  const fill=c.createLinearGradient(0,-42,0,50)
+  fill.addColorStop(0,'#fffce0');fill.addColorStop(.52,ready?'#ffdf58':'#fff');fill.addColorStop(1,ready?'#ff9722':'#ffdb40')
+  for(const side of [-1,1]){
+   const x=side*(w/2+37)
+   star(x,-28*side,19,gold,age*(reduced?0:2))
+   star(x+side*16,34*side,10,white)
+  }
+  label(word,0,11,size,ink,w,ink,'Pop',31)
+  label(word,0,5,size,color,w,white,'Pop',26)
+  label(word,0,6,size,color,w,color,'Pop',16)
+  label(word,0,0,size,fill,w,ink,'Pop',8)
+ },scale)
+ if(ready){
+  for(let i=0;i<3;i++){
+   const x=240+i*60
+   box(x-24,370,48,15,8,i<=r.readyBeat?gold:'#142946',white,3)
+  }
+ }
+ c.restore()
+}
 function draw(dt){
  if(!g)return
  const r=g
@@ -374,6 +436,7 @@ function draw(dt){
  else r.l.draw(r)
  c.restore()
  effects(dt)
+ drawStartCue(r)
  if(mode==='live'){
   drawScores(r)
   if(!r.pauseUntil&&[0,4,5,11].includes(r.id)){
@@ -402,13 +465,17 @@ function draw(dt){
 function frame(now){
  const dt=clamp((now-frameAt)/1000,0,.1);frameAt=now
  if(!paused&&g){
-  let r=g;r.anim+=dt
-  if(mode==='live'){
+  const r=g
+  if(mode==='ready')tickReady(dt)
+  else{
+   r.anim+=dt
+   if(mode==='live'){
     r.t+=dt
     if(Clips.active()&&r.chosen&&r.clock==null)r.dur+=dt
     r.l.tick(r,dt)
+   }
+   else if(mode==='outro'){r.after+=dt;if(r.after>=r.wait)judge()}
   }
-  else if(mode==='outro'){r.after+=dt;if(r.after>=r.wait)judge()}
   draw(dt)
  }
  requestAnimationFrame(frame)
